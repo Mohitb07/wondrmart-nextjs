@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AdvancedImage } from "@cloudinary/react";
 import { Button } from "@nextui-org/react";
 import { cloudinaryImage } from "@/services/cloudinary";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice } from "@/lib/format";
 import { OrderItem } from "@/types";
 import { FiExternalLink } from "react-icons/fi";
 

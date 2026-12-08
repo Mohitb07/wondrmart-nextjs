@@ -10,10 +10,10 @@ export const metadata = {
 
 const Cart = () => {
   return (
-    <Container>
-      <div className="p-3 md:py-10">
+    <Container styles="py-6 md:py-10">
+      <main>
         <CartDetail />
-      </div>
+      </main>
     </Container>
   );
 };

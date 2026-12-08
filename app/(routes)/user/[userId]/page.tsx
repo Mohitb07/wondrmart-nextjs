@@ -1,19 +1,18 @@
-import { notFound } from "next/navigation";
-import type { Metadata } from "next";
-import {
-  HiOutlineShoppingBag,
-  HiOutlineMapPin,
-  HiOutlineHeart,
-  HiOutlineEnvelope,
-  HiOutlineCalendarDays,
-  HiOutlineCheckBadge,
-  HiOutlineSparkles,
-} from "react-icons/hi2";
-import RecommendedProducts from "@/common/RecommendedProducts";
-import AccountCTA from "./components/CTA";
-import AccountSecurity from "./components/AccountSecurity";
 import { getUserById } from "@/actions/getUser";
 import { noindexRobots } from "@/lib/seo";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import {
+  HiOutlineCalendarDays,
+  HiOutlineCheckBadge,
+  HiOutlineEnvelope,
+  HiOutlineHeart,
+  HiOutlineMapPin,
+  HiOutlineShoppingBag,
+  HiOutlineSparkles,
+} from "react-icons/hi2";
+import AccountSecurity from "./components/AccountSecurity";
+import AccountCTA from "./components/CTA";
 
 export async function generateMetadata({
   params,
@@ -23,8 +22,12 @@ export async function generateMetadata({
   try {
     const user = await getUserById(params.userId);
     return {
-      title: user ? `${user.username}'s Account | wondrMart` : "Your Account | wondrMart",
-      description: `Manage orders, addresses, and wishlist for ${user?.username ?? "your"} wondrMart account.`,
+      title: user
+        ? `${user.username}'s Account | wondrMart`
+        : "Your Account | wondrMart",
+      description: `Manage orders, addresses, and wishlist for ${
+        user?.username ?? "your"
+      } wondrMart account.`,
       robots: noindexRobots,
     };
   } catch {
@@ -55,40 +58,62 @@ const User = async ({ params }: { params: { userId: string } }) => {
     }
   }
 
-  return (
-    <div className="w-full space-y-8 pb-12 pt-2">
-      {/* Account Overview Hero Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-default-100/70 via-default-50/40 to-default-100/20 dark:from-neutral-900/80 dark:via-neutral-900/40 dark:to-neutral-950/80 border border-default-200/60 dark:border-neutral-800/80 backdrop-blur-xl shadow-xl shadow-black/5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-3 flex-wrap">
-              <h2 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-foreground">
-                Welcome back, {user.username}
-              </h2>
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
-                <HiOutlineCheckBadge className="text-sm" />
-                <span>Verified Customer</span>
-              </div>
-            </div>
+  const initial = (user.username?.[0] || user.email?.[0] || "U").toUpperCase();
 
-            <div className="flex items-center gap-4 text-xs sm:text-sm text-default-500 flex-wrap">
-              {user.email && (
-                <span className="flex items-center gap-1.5">
-                  <HiOutlineEnvelope className="text-sm text-default-400" />
-                  <span className="font-medium text-foreground">{user.email}</span>
+  return (
+    <div className="w-full space-y-8 pb-12">
+      {/* Unified Profile Hero Banner */}
+      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-zinc-900/90 via-zinc-900/60 to-zinc-950 border border-zinc-800/80 backdrop-blur-xl shadow-xl shadow-black/20">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="flex items-center gap-4 sm:gap-5">
+            {/* Avatar */}
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-brand/60 bg-zinc-800 flex items-center justify-center flex-shrink-0 shadow-lg">
+              {user.avatar ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={user.avatar}
+                  alt={user.username}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span className="text-2xl sm:text-3xl font-extrabold text-brand">
+                  {initial}
                 </span>
               )}
-              <span>•</span>
-              <span className="flex items-center gap-1.5">
-                <HiOutlineCalendarDays className="text-sm text-default-400" />
-                <span>{memberSince}</span>
-              </span>
+            </div>
+
+            <div className="space-y-2 min-w-0">
+              <div className="flex items-center gap-3 flex-wrap">
+                <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white truncate">
+                  Welcome back, {user.username}
+                </h1>
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-brand/10 text-brand border border-brand/25">
+                  <HiOutlineCheckBadge className="text-sm" />
+                  <span>Verified Customer</span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm text-zinc-400 flex-wrap">
+                {user.email && (
+                  <span className="flex items-center gap-1.5 min-w-0">
+                    <HiOutlineEnvelope className="text-sm text-zinc-500 flex-shrink-0" />
+                    <span className="font-medium text-zinc-200 truncate">
+                      {user.email}
+                    </span>
+                  </span>
+                )}
+                {user.email && <span className="text-zinc-600">•</span>}
+                <span className="flex items-center gap-1.5">
+                  <HiOutlineCalendarDays className="text-sm text-zinc-500 flex-shrink-0" />
+                  <span>{memberSince}</span>
+                </span>
+              </div>
             </div>
           </div>
 
-          <div className="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-default-100/60 dark:bg-neutral-800/50 border border-default-200/50 dark:border-neutral-700/50 text-xs font-semibold text-default-600">
-            <HiOutlineSparkles className="text-primary text-base" />
-            <span>WondrMart Member Access</span>
+          <div className="hidden lg:flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-zinc-800/60 border border-zinc-700/60 text-xs font-semibold text-zinc-300 flex-shrink-0">
+            <HiOutlineSparkles className="text-brand text-base" />
+            <span>wondrMart Member</span>
           </div>
         </div>
       </div>
@@ -96,11 +121,11 @@ const User = async ({ params }: { params: { userId: string } }) => {
       {/* Account Feature Hub (3-Column Navigation Grid) */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-          <h3 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
+          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white">
             Account Navigation
-          </h3>
-          <p className="text-xs text-default-400">
-            Manage your purchases & preferences
+          </h2>
+          <p className="text-xs text-zinc-400">
+            Manage your purchases &amp; preferences
           </p>
         </div>
 
@@ -111,8 +136,8 @@ const User = async ({ params }: { params: { userId: string } }) => {
             title="Your Orders"
             subtitle="Track live packages, download PDF invoices, and reorder past purchases."
             tag="Order History"
-            icon={<HiOutlineShoppingBag className="text-primary" />}
-            gradient="from-primary/15 via-primary/5 to-transparent"
+            icon={<HiOutlineShoppingBag className="text-brand" />}
+            gradient="from-brand/15 via-brand/5 to-transparent"
           />
 
           <AccountCTA
@@ -140,10 +165,10 @@ const User = async ({ params }: { params: { userId: string } }) => {
       {/* Account & Session Security Panel */}
       <AccountSecurity />
 
-      {/* Personalized Recommendations Section */}
+      {/* Personalized Recommendations Section
       <div className="pt-4">
         <RecommendedProducts userId={userId} />
-      </div>
+      </div> */}
     </div>
   );
 };

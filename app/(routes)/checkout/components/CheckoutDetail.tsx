@@ -7,7 +7,7 @@ import usePayment from "@/hooks/usePayment";
 import { useAuth } from "@/context/AuthContext";
 import useUpdateQuantity from "@/hooks/useUpdateQty";
 import { Address, PaymentMethod } from "@/types";
-import { calculateCartPrice, formatPrice } from "@/lib/utils";
+import { calculateCartPrice, formatPrice } from "@/lib/format";
 import {
   Button,
   Card,

@@ -11,7 +11,7 @@ import {
 import { useGetAdminUsers } from "@/hooks/useAdminUsers";
 import ProductModal from "./components/ProductModal";
 import AdminProductImage from "./components/AdminProductImage";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice } from "@/lib/format";
 import {
   FiBox,
   FiShield,
@@ -59,7 +59,7 @@ export default function AdminDashboardPage() {
   if (loading || !admin) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="w-6 h-6 border-2 border-[#BEF264] border-t-transparent rounded-full animate-spin" />
+        <div className="w-6 h-6 border-2 border-brand-light border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -76,7 +76,7 @@ export default function AdminDashboardPage() {
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="inline-block px-2.5 py-0.5 mb-2 text-[10px] font-bold uppercase tracking-wider rounded bg-[#BEF264]/10 text-[#BEF264] border border-[#BEF264]/20">
+            <span className="inline-block px-2.5 py-0.5 mb-2 text-[10px] font-bold uppercase tracking-wider rounded bg-brand-light/10 text-brand-light border border-brand-light/20">
               {admin.role} ACCOUNT
             </span>
             <h1 className="text-2xl font-bold tracking-tight">
@@ -90,7 +90,7 @@ export default function AdminDashboardPage() {
           <div className="flex flex-wrap gap-2.5">
             <button
               onClick={() => setIsModalOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-xs bg-[#BEF264] hover:bg-[#aee64f] text-black transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-xs bg-brand-light hover:bg-brand-light-hover text-black transition-colors"
             >
               <FiPlus className="w-3.5 h-3.5" />
               Add Product
@@ -114,7 +114,7 @@ export default function AdminDashboardPage() {
                   : "bg-neutral-100 border-neutral-200 text-neutral-800 hover:bg-neutral-200"
               }`}
             >
-              <FiUsers className="w-3.5 h-3.5 text-[#BEF264]" />
+              <FiUsers className="w-3.5 h-3.5 text-brand-light" />
               Manage Customers
             </Link>
           </div>
@@ -133,7 +133,7 @@ export default function AdminDashboardPage() {
             <span className="text-xs font-bold uppercase tracking-wider opacity-50">
               Total Products
             </span>
-            <div className="p-2 rounded-lg bg-[#BEF264]/10 text-[#BEF264]">
+            <div className="p-2 rounded-lg bg-brand-light/10 text-brand-light">
               <FiBox className="w-4 h-4" />
             </div>
           </div>
@@ -150,23 +150,23 @@ export default function AdminDashboardPage() {
           href="/admin/users"
           className={`p-5 rounded-xl border block transition-colors group ${
             isDark
-              ? "bg-neutral-900 border-neutral-800 hover:border-[#BEF264]/50"
-              : "bg-white border-neutral-200 hover:border-[#BEF264]/50 shadow-sm"
+              ? "bg-neutral-900 border-neutral-800 hover:border-brand-light/50"
+              : "bg-white border-neutral-200 hover:border-brand-light/50 shadow-sm"
           }`}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider opacity-50">
               Total Customers
             </span>
-            <div className="p-2 rounded-lg bg-[#BEF264]/10 text-[#BEF264] group-hover:scale-110 transition-transform">
+            <div className="p-2 rounded-lg bg-brand-light/10 text-brand-light group-hover:scale-110 transition-transform">
               <FiUsers className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <p className="text-2xl font-bold text-[#BEF264]">
+            <p className="text-2xl font-bold text-brand-light">
               {isUsersLoading ? "..." : customersCount}
             </p>
-            <p className="text-xs opacity-40 mt-0.5 group-hover:text-[#BEF264] transition-colors">
+            <p className="text-xs opacity-40 mt-0.5 group-hover:text-brand-light transition-colors">
               Registered storefront users →
             </p>
           </div>
@@ -221,12 +221,12 @@ export default function AdminDashboardPage() {
       >
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <FiLayers className="w-4 h-4 text-[#BEF264]" />
+            <FiLayers className="w-4 h-4 text-brand-light" />
             <h2 className="text-base font-bold">Recent Products</h2>
           </div>
           <Link
             href="/admin/products"
-            className="text-xs font-bold text-[#BEF264] hover:underline flex items-center gap-1"
+            className="text-xs font-bold text-brand-light hover:underline flex items-center gap-1"
           >
             View All <FiExternalLink className="w-3 h-3" />
           </Link>
@@ -234,7 +234,7 @@ export default function AdminDashboardPage() {
 
         {isProductsLoading ? (
           <div className="flex items-center justify-center py-8">
-            <div className="w-5 h-5 border-2 border-[#BEF264] border-t-transparent rounded-full animate-spin" />
+            <div className="w-5 h-5 border-2 border-brand-light border-t-transparent rounded-full animate-spin" />
           </div>
         ) : recentProducts.length === 0 ? (
           <div className="text-center py-8 text-neutral-400 text-xs">
@@ -270,7 +270,7 @@ export default function AdminDashboardPage() {
                     </td>
 
                     <td className="py-2.5 px-2 font-semibold truncate max-w-xs">{p.name}</td>
-                    <td className="py-2.5 px-2 font-bold text-[#BEF264]">
+                    <td className="py-2.5 px-2 font-bold text-brand-light">
                       {formatPrice(Number(p.price))}
                     </td>
 

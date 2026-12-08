@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isAxiosError } from "axios";
 import { getUserOrder } from "@/actions/getOrder";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice } from "@/lib/format";
 import { REGIONS_COUNTRIES } from "@/constants";
 import { Order } from "@/types";
 import {

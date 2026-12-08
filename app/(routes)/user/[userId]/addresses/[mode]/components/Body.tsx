@@ -1,9 +1,9 @@
 "use client";
 
-import { REGIONS_COUNTRIES } from "@/constants";
+import useRegionsCountries from "@/hooks/useRegionsCountries";
 import { CreateAddressError } from "@/hooks/useCreateAddress";
 import { AddressFormData } from "@/types";
-import { isMobileNumberValid, isPinCodeValid } from "@/lib/utils";
+import { isMobileNumberValid, isPinCodeValid } from "@/lib/format";
 import {
   Button,
   Checkbox,
@@ -53,9 +53,6 @@ export const addressValidationSchema = yup.object({
   isDefault: yup.boolean(),
 });
 
-const regions =
-  REGIONS_COUNTRIES.find((c) => c.countryShortCode === "IN")?.regions || [];
-
 const Body: React.FC<BodyProps> = ({
   mode,
   onSubmit,
@@ -73,6 +70,9 @@ const Body: React.FC<BodyProps> = ({
   createError,
   resetServerError = () => {},
 }) => {
+  const regionsCountries = useRegionsCountries();
+  const regions =
+    regionsCountries.find((c) => c.countryShortCode === "IN")?.regions || [];
   const formik = useFormik({
     initialValues: {
       country: "IN",
@@ -165,11 +165,13 @@ const Body: React.FC<BodyProps> = ({
         variant="bordered"
         label="Country/Region"
         placeholder="Select a country/region"
-        defaultSelectedKeys={[formik.values.country]}
+        selectedKeys={
+          regionsCountries.length > 0 ? [formik.values.country] : []
+        }
         // onChange={handleSelectionChange}
         isDisabled
       >
-        {REGIONS_COUNTRIES.map((country) => (
+        {regionsCountries.map((country) => (
           <SelectItem
             key={country.countryShortCode}
             value={country.countryName.toLowerCase()}
@@ -298,7 +300,11 @@ const Body: React.FC<BodyProps> = ({
         name="state"
         placeholder="Choose a state"
         onChange={handleSelectionChange}
-        selectedKeys={[formik.values.state]}
+        selectedKeys={
+          regions.length > 0 && formik.values.state
+            ? [formik.values.state]
+            : []
+        }
       >
         {regions.map((region) => (
           <SelectItem

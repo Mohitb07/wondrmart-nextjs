@@ -10,8 +10,8 @@ export const metadata = {
 
 export default function CheckoutPage() {
   return (
-    <Container>
-      <main className="py-6 px-4 sm:px-3">
+    <Container styles="py-6 sm:py-8">
+      <main>
         <Checkout />
       </main>
     </Container>

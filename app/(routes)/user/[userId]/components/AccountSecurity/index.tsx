@@ -41,89 +41,99 @@ export default function AccountSecurity() {
   };
 
   return (
-    <div className="p-5 sm:p-7 rounded-3xl bg-default-50/50 dark:bg-neutral-900/50 border border-default-200/60 dark:border-neutral-800/80 backdrop-blur-md space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-default-200/60 dark:border-neutral-800/80">
+    <section className="rounded-3xl bg-zinc-900/60 border border-zinc-800/80 overflow-hidden">
+      {/* Header */}
+      <div className="px-5 sm:px-7 py-5 border-b border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
-            <HiOutlineShieldCheck className="text-2xl" />
+          <div className="w-10 h-10 rounded-xl bg-brand/10 border border-brand/25 text-brand flex items-center justify-center flex-shrink-0">
+            <HiOutlineShieldCheck className="text-xl" />
           </div>
           <div>
-            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
-              Account & Session Security
+            <h2 className="text-base sm:text-lg font-bold tracking-tight text-white">
+              Account &amp; Session Security
             </h2>
-            <p className="text-xs sm:text-sm text-default-500">
+            <p className="text-xs text-zinc-400">
               Manage your active login sessions and device access
             </p>
           </div>
         </div>
 
-        <span className="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+        <span className="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-brand/10 text-brand border border-brand/25">
+          <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
           Session Protected
         </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Log Out Current Session */}
-        <div className="flex flex-col justify-between gap-4 p-5 rounded-2xl bg-default-100/50 dark:bg-neutral-800/40 border border-default-200/50 dark:border-neutral-700/40 transition-all hover:bg-default-100/80 dark:hover:bg-neutral-800/70">
-          <div className="flex items-start gap-3.5">
-            <div className="p-3 rounded-xl bg-amber-500/10 text-amber-500 text-2xl shrink-0">
+      {/* Action Rows */}
+      <div className="divide-y divide-zinc-800/70">
+        {/* Row 1: Current Device */}
+        <div className="px-5 sm:px-7 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-zinc-900/80 transition-colors">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center text-xl flex-shrink-0">
               <HiOutlineDevicePhoneMobile />
             </div>
-            <div className="space-y-1">
-              <h3 className="text-sm sm:text-base font-bold text-foreground">
-                Current Device
-              </h3>
-              <p className="text-xs text-default-500 leading-relaxed">
+            <div className="space-y-0.5">
+              <h3 className="text-sm font-bold text-white">Current Device</h3>
+              <p className="text-xs text-zinc-400">
                 Sign out of your account on this browser session only.
               </p>
             </div>
           </div>
 
           <Button
-            variant="flat"
-            color="warning"
+            variant="bordered"
             size="sm"
             isLoading={isLoggingOut}
             isDisabled={isLoggingOutAll}
             onClick={handleLogout}
-            startContent={!isLoggingOut && <HiOutlineArrowRightOnRectangle className="text-base" />}
-            className="font-bold w-full h-9"
+            startContent={
+              !isLoggingOut && (
+                <HiOutlineArrowRightOnRectangle className="text-base" />
+              )
+            }
+            className="sm:w-auto w-full rounded-xl border-zinc-700 hover:border-zinc-500 bg-zinc-950/60 text-zinc-200 font-semibold px-4 h-9 flex-shrink-0"
           >
-            {isLoggingOut ? "Signing Out..." : "Sign Out (This Device)"}
+            {isLoggingOut ? "Signing Out..." : "Sign Out"}
           </Button>
         </div>
 
-        {/* Log Out All Sessions */}
-        <div className="flex flex-col justify-between gap-4 p-5 rounded-2xl bg-default-100/50 dark:bg-neutral-800/40 border border-default-200/50 dark:border-neutral-700/40 transition-all hover:bg-default-100/80 dark:hover:bg-neutral-800/70">
-          <div className="flex items-start gap-3.5">
-            <div className="p-3 rounded-xl bg-rose-500/10 text-rose-500 text-2xl shrink-0">
+        {/* Row 2: All Devices */}
+        <div className="px-5 sm:px-7 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-zinc-900/80 transition-colors">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center text-xl flex-shrink-0">
               <HiOutlineShieldExclamation />
             </div>
-            <div className="space-y-1">
-              <h3 className="text-sm sm:text-base font-bold text-foreground">
-                All Devices & Sessions
+            <div className="space-y-0.5">
+              <h3 className="text-sm font-bold text-white">
+                All Devices &amp; Sessions
               </h3>
-              <p className="text-xs text-default-500 leading-relaxed">
-                Sign out across all devices and immediately invalidate all tokens.
+              <p className="text-xs text-zinc-400">
+                Sign out across all devices and immediately invalidate active
+                tokens.
               </p>
             </div>
           </div>
 
           <Button
-            variant="solid"
+            variant="flat"
             color="danger"
             size="sm"
             isLoading={isLoggingOutAll}
             isDisabled={isLoggingOut}
             onClick={handleLogoutAll}
-            startContent={!isLoggingOutAll && <HiOutlineShieldExclamation className="text-base" />}
-            className="font-bold w-full h-9 shadow-md shadow-danger/20"
+            startContent={
+              !isLoggingOutAll && (
+                <HiOutlineShieldExclamation className="text-base" />
+              )
+            }
+            className="sm:w-auto w-full rounded-xl font-semibold px-4 h-9 flex-shrink-0"
           >
-            {isLoggingOutAll ? "Invalidating Sessions..." : "Sign Out Everywhere"}
+            {isLoggingOutAll
+              ? "Invalidating..."
+              : "Sign Out Everywhere"}
           </Button>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

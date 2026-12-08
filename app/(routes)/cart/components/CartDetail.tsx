@@ -4,7 +4,7 @@ import { useAuth } from "@/context/AuthContext";
 import useRemoveCartItem from "@/hooks/useDeleteCartItem";
 import useGetCart from "@/hooks/useGetCart";
 import useUpdateQuantity from "@/hooks/useUpdateQty";
-import { calculateCartPrice } from "@/lib/utils";
+import { calculateCartPrice } from "@/lib/format";
 import NotFoundSVG from "@/public/not-found.svg";
 import { Button, Spinner } from "@nextui-org/react";
 import Image from "next/image";

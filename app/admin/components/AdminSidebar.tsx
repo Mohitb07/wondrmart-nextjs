@@ -19,6 +19,7 @@ export default function AdminSidebar() {
 
   const navItems = [
     { label: "Dashboard", href: "/admin", icon: FiGrid },
+    { label: "Categories", href: "/admin/categories", icon: FiGrid },
     { label: "Products", href: "/admin/products", icon: FiBox },
     { label: "Customers", href: "/admin/users", icon: FiUsers },
   ];
@@ -35,11 +36,11 @@ export default function AdminSidebar() {
     >
       {/* Brand Header */}
       <div className="h-16 px-6 flex items-center gap-3 border-b border-inherit">
-        <div className="w-8 h-8 rounded-lg bg-[#BEF264] flex items-center justify-center text-black font-bold shadow-sm">
+        <div className="w-8 h-8 rounded-lg bg-brand-light flex items-center justify-center text-black font-bold shadow-sm">
           <FiShield className="w-4 h-4" />
         </div>
         <div>
-          <h1 className="font-bold text-base tracking-tight text-[#BEF264]">
+          <h1 className="font-bold text-base tracking-tight text-brand-light">
             WONDRMART
           </h1>
           <span className="text-[10px] font-semibold tracking-wider uppercase opacity-60">
@@ -73,7 +74,7 @@ export default function AdminSidebar() {
               <Icon
                 className={`w-4 h-4 ${
                   isActive
-                    ? "text-[#BEF264]"
+                    ? "text-brand-light"
                     : ""
                 }`}
               />
@@ -112,7 +113,7 @@ export default function AdminSidebar() {
             <div className="min-w-0 pr-2">
               <p className="text-sm font-semibold truncate">{admin.username}</p>
               <p className="text-xs opacity-50 truncate">{admin.email}</p>
-              <span className="inline-block mt-1 px-2 py-0.5 text-[10px] font-bold tracking-wider rounded bg-[#BEF264]/10 text-[#BEF264] border border-[#BEF264]/20">
+              <span className="inline-block mt-1 px-2 py-0.5 text-[10px] font-bold tracking-wider rounded bg-brand-light/10 text-brand-light border border-brand-light/20">
                 {admin.role}
               </span>
             </div>

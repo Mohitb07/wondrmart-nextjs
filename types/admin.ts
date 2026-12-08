@@ -23,6 +23,8 @@ export interface AdminRegisterResponse {
 }
 
 export interface AdminProduct {
+  categorySlug?: string | null;
+  brandId?: string | null;
   product_id: string;
   name: string;
   description: string;
@@ -43,6 +45,8 @@ export interface AdminProductsResponse {
 }
 
 export interface CreateProductPayload {
+  categorySlug?: string | null;
+  brandId?: string | null;
   name: string;
   description: string;
   price: number | string;
@@ -50,6 +54,8 @@ export interface CreateProductPayload {
 }
 
 export interface UpdateProductPayload {
+  categorySlug?: string | null;
+  brandId?: string | null;
   name?: string;
   description?: string;
   price?: number | string;

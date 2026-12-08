@@ -2,7 +2,7 @@
 
 import { RemoveCartItemMutationData } from "@/hooks/useDeleteCartItem";
 import { cloudinaryImage } from "@/services/cloudinary";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice } from "@/lib/format";
 import { AdvancedImage, lazyload, responsive } from "@cloudinary/react";
 import { Button, Card } from "@nextui-org/react";
 import Link from "next/link";

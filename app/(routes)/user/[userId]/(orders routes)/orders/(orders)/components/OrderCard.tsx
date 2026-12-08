@@ -1,7 +1,7 @@
 "use client";
 
 import { cloudinaryImage } from "@/services/cloudinary";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice } from "@/lib/format";
 import { AdvancedImage } from "@cloudinary/react";
 import { Button, Card, CardBody, CardHeader, Divider } from "@nextui-org/react";
 import Link from "next/link";

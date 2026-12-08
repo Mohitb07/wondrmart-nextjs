@@ -67,8 +67,8 @@ const AddressMode = ({ mode }: AddressModeProps) => {
   }, [addressId, handleAddress, mode]);
 
   return (
-    <div className="flex justify-center items-center min-w-[20rem] md:min-w-[60rem] w-full">
-      <div className="w-[500px]">
+    <div className="flex justify-center items-center w-full py-4">
+      <div className="w-full max-w-[500px]">
         <Body
           mode={mode}
           onSubmit={onSubmit}

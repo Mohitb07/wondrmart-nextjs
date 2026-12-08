@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { HiChevronUp, HiChevronDown } from "react-icons/hi2";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice } from "@/lib/format";
 import { cloudinaryImage } from "@/services/cloudinary";
 import { AdvancedImage } from "@cloudinary/react";
 import { OrderItem } from "@/types";

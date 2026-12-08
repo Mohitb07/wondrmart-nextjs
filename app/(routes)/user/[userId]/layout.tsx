@@ -2,12 +2,7 @@
 
 import Container from "@/common/Container";
 import { useAuth } from "@/context/AuthContext";
-import {
-  Avatar,
-  BreadcrumbItem,
-  Breadcrumbs,
-  Skeleton,
-} from "@nextui-org/react";
+import { BreadcrumbItem, Breadcrumbs } from "@nextui-org/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -28,81 +23,74 @@ export default function UserLayout({
       router.push("/auth/signin");
     }
   }, [isLoading, user, router]);
-  let pageTitle = "";
-  const isAccountIndexPage = pathname.split("/").pop() === params.userId;
+
+  const segments = pathname.split("/").filter(Boolean);
+  const lastSegment = segments[segments.length - 1] || "";
+  const isAccountIndexPage = lastSegment === params.userId;
   const isAddressMode =
     pathname.includes("addresses") &&
-    (pathname.split("/").pop() === "create" ||
-      pathname.split("/").pop() === "edit");
+    (lastSegment === "create" || lastSegment === "edit");
   const isOrderDetailPage =
     pathname.includes("orders") &&
-    pathname.split("/").pop() !== "orders" &&
-    pathname.split("/").pop()?.length !== 0;
+    lastSegment !== "orders" &&
+    lastSegment.length > 0;
 
-  const formattedTitle =
-    (pathname.split("/").pop() || "")[0].toUpperCase() +
-    (pathname.split("/").pop() || "").substring(1);
+  const formattedTitle = lastSegment
+    ? lastSegment[0].toUpperCase() + lastSegment.substring(1)
+    : "";
 
-  if (isAccountIndexPage) {
-    pageTitle = `${user?.username}'s Account`;
-  } else if (isAddressMode) {
+  let pageTitle = "";
+  if (isAddressMode) {
     pageTitle = `${formattedTitle} Address`;
   } else if (isOrderDetailPage) {
-    pageTitle = `Order Detail`;
-  } else {
+    pageTitle = "Order Detail";
+  } else if (!isAccountIndexPage) {
     pageTitle = `Your ${formattedTitle}`;
   }
 
-  const paths = pathname.split("/").slice(1);
-  const breadCrumbList = paths.map((path, index) => {
-    const href = `/${paths.slice(0, index + 2).join("/")}`;
-    const text = paths
-      .filter((path) => path !== params.userId)
-      .map((item) =>
-        isOrderDetailPage && index === 2
-          ? item
-          : item[0].toUpperCase() + item.substring(1)
-      )[index];
-    return { href, text };
-  });
-
-  const filteredBreadCrumbList = breadCrumbList.filter((item) => item.text);
+  // Build breadcrumbs starting from Account (/user/[userId])
+  const userIdx = segments.indexOf(params.userId);
+  const subSegments = userIdx >= 0 ? segments.slice(userIdx + 1) : [];
+  const breadCrumbList = [
+    { href: `/user/${params.userId}`, text: "Account" },
+    ...subSegments.map((seg, idx) => ({
+      href: `/user/${params.userId}/${subSegments.slice(0, idx + 1).join("/")}`,
+      text:
+        isOrderDetailPage && idx === subSegments.length - 1
+          ? seg
+          : seg[0].toUpperCase() + seg.substring(1),
+    })),
+  ];
 
   return (
-    <Container>
-      <main className="p-3 space-y-5">
-        <div className="flex items-center flex-col md:flex-row space-y-3 md:space-y-0">
-          <Skeleton
-            isLoaded={!isLoading}
-            className="inline-block rounded-full p-1"
-          >
-            <Avatar
-              isBordered
-              as="button"
-              className="transition-transform h-[120px] w-[120px] md:float-left"
-              color="primary"
-              name="User"
-              size="lg"
-              src={user?.avatar}
-            />
-          </Skeleton>
-          <Skeleton
-            isLoaded={!isLoading}
-            className="inline-block rounded-lg md:ml-4"
-          >
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold leading-normal text-center md:text-left">
+    <Container styles="py-6 sm:py-8">
+      <main className="space-y-6">
+        {!isAccountIndexPage && (
+          <div className="space-y-2.5">
+            {breadCrumbList.length > 1 && (
+              <Breadcrumbs size="sm">
+                {breadCrumbList.map((breadcrumb, index) => (
+                  <BreadcrumbItem key={breadcrumb.href}>
+                    {index === breadCrumbList.length - 1 ? (
+                      <span className="text-brand font-medium">
+                        {breadcrumb.text}
+                      </span>
+                    ) : (
+                      <Link
+                        href={breadcrumb.href}
+                        className="text-zinc-400 hover:text-white transition-colors"
+                      >
+                        {breadcrumb.text}
+                      </Link>
+                    )}
+                  </BreadcrumbItem>
+                ))}
+              </Breadcrumbs>
+            )}
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               {pageTitle}
             </h1>
-          </Skeleton>
-        </div>
-        {filteredBreadCrumbList.length > 1 && (
-          <Breadcrumbs size="lg">
-            {filteredBreadCrumbList.map((breadcrumb, index) => (
-              <BreadcrumbItem key={index}>
-                <Link href={breadcrumb.href}>{breadcrumb.text}</Link>
-              </BreadcrumbItem>
-            ))}
-          </Breadcrumbs>
+          </div>
         )}
         {children}
       </main>

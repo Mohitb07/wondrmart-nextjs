@@ -1,6 +1,6 @@
 "use client";
 
-import { REGIONS_COUNTRIES } from "@/constants";
+import useRegionsCountries from "@/hooks/useRegionsCountries";
 import {
   Button,
   Card,
@@ -60,21 +60,15 @@ const StyledCard: React.FC<CardProps> = ({
   isRemoving = false,
   isSettingDefault = false,
 }) => {
-  const region = REGIONS_COUNTRIES.map((region) => {
-    if (region.countryShortCode === country) {
-      let countryName = region.countryName;
-      let stateName = null;
-      region.regions.map(
-        (reg) => reg.shortCode === state && (stateName = reg.name)
-      );
-      return {
-        country: countryName,
-        state: stateName,
-      };
-    }
-  });
-  const result = region.filter((reg) => Boolean(reg));
-  const { country: countryName, state: stateName } = result[0] || {};
+  const regionsCountries = useRegionsCountries();
+  const matchedCountry = regionsCountries.find(
+    (region) => region.countryShortCode === country
+  );
+  const matchedState = matchedCountry?.regions.find(
+    (reg) => reg.shortCode === state
+  );
+  const countryName = matchedCountry?.countryName || country;
+  const stateName = matchedState?.name || state;
 
   const onAddressRemove = (addressId: string) => {
     setAddressIdToRemove(addressId);

@@ -1,6 +1,6 @@
 "use client";
 
-import { formatPrice } from "@/lib/utils";
+import { formatPrice } from "@/lib/format";
 import { Card, CardBody, Divider } from "@nextui-org/react";
 import React from "react";
 

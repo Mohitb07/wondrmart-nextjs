@@ -52,7 +52,7 @@ export default async function OrderVerificationPage({
     : `/`;
 
   return (
-    <div className="w-full max-w-lg mx-auto py-6 sm:py-8 px-2 sm:px-0 text-center">
+    <div className="w-full max-w-lg mx-auto py-6 sm:py-8 text-center">
       {/* Background Cart Query Cache Invalidation when order succeeds */}
       {isSuccess && <CartSync />}
 

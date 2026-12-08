@@ -1,4 +1,3 @@
-import Container from "@/common/Container";
 import { noindexRobots } from "@/lib/seo";
 
 export const metadata = {
@@ -9,8 +8,8 @@ export const metadata = {
 
 export default async function WishlistPage() {
   return (
-    <div>
-      <h1 className="text-3xl font-bold text-center ">Coming Soon...</h1>
+    <div className="py-12">
+      <h1 className="text-3xl font-bold text-center">Coming Soon...</h1>
     </div>
   );
 }

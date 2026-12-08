@@ -1,5 +1,6 @@
 "use client"; // Error boundaries must be Client Components
 
+import Container from "@/common/Container";
 import { Button } from "@nextui-org/react";
 import Image from "next/image";
 import { useEffect } from "react";
@@ -20,28 +21,28 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="flex justify-center flex-col items-center gap-unit-2xl mt-unit-xl md:mt-unit-2xl">
-      <div className="flex items-center justify-center flex-col gap-6">
-        <Image
-          src={errorSVG}
-          width={0}
-          height={0}
-          className="w-1/2 h-1/2 md:w-[300px] md:h-[300px]"
-          // sizes="100vw"
-          // style={{ width: "auto", height: "auto" }}
-          alt="Something went wrong"
-        />
-        <h2 className="text-primary text-sm md:text-xl uppercase">
-          Oops! something went wrong
-        </h2>
-        <Button
-          startContent={<FaArrowRotateLeft />}
-          onClick={() => reset()}
-          variant="bordered"
-        >
-          Try again
-        </Button>
+    <Container styles="py-12 sm:py-16">
+      <div className="flex justify-center flex-col items-center gap-unit-2xl">
+        <div className="flex items-center justify-center flex-col gap-6">
+          <Image
+            src={errorSVG}
+            width={0}
+            height={0}
+            className="w-1/2 h-1/2 md:w-[300px] md:h-[300px]"
+            alt="Something went wrong"
+          />
+          <h2 className="text-primary text-sm md:text-xl uppercase">
+            Oops! something went wrong
+          </h2>
+          <Button
+            startContent={<FaArrowRotateLeft />}
+            onClick={() => reset()}
+            variant="bordered"
+          >
+            Try again
+          </Button>
+        </div>
       </div>
-    </div>
+    </Container>
   );
 }

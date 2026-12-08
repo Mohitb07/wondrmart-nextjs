@@ -2,22 +2,14 @@
 
 import useAddToCart from "@/hooks/useAddToCart";
 import useUpdateQuantity from "@/hooks/useUpdateQty";
-import { debounce } from "@/lib/utils";
-import {
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  Divider,
-  Spinner,
-} from "@nextui-org/react";
-import { useRouter } from "next/navigation";
-import React from "react";
-import toast from "react-hot-toast";
-import ProductServices from "../../Services";
 import useGetCart from "@/hooks/useGetCart";
-import { useQueryClient } from "@tanstack/react-query";
 import { CartType } from "@/types";
+import { Button } from "@nextui-org/react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import React, { useState } from "react";
+import toast from "react-hot-toast";
+import { FiArrowRight, FiMinus, FiPlus, FiShoppingCart } from "react-icons/fi";
 
 type CardCTAProps = {
   cartQty: string;
@@ -29,149 +21,166 @@ type CardCTAProps = {
 const CardCTA: React.FC<CardCTAProps> = ({ productId, price, cartId }) => {
   const queryClient = useQueryClient();
   const router = useRouter();
-  const { data: cart } = useGetCart(); // Use React Query to always get the lates
-
-  // console.log("formatted cart qty", formattedCartQty);
-  const { mutate, isLoading: isAdding } = useAddToCart();
-  const [isCartQtyVisible, setIsCartQtyVisible] = React.useState(true);
-  const { mutate: updateQuantity } = useUpdateQuantity();
+  const { data: cart } = useGetCart();
+  const { mutateAsync, isLoading: isAdding } = useAddToCart();
+  const { mutate: updateQuantity, isLoading: isUpdatingQty } = useUpdateQuantity();
+  const [isBuyingNow, setIsBuyingNow] = useState(false);
 
   const cartQty =
     cart?.cart_items?.find((item) => item.product_id === productId)?.quantity ||
     "0";
   const formattedCartQty = Number(cartQty) || 0;
-  const [quantity, setQuantity] = React.useState<number>(formattedCartQty);
 
-  console.log("cart qty getting", cartQty);
-
-  const handleAddToCart = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleAddToCart = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setQuantity(quantity + 1);
-    mutate({ id: productId });
+    try {
+      await mutateAsync({ id: productId, price });
+    } catch {
+      // Redirect or error toast handled in useAddToCart
+    }
   };
 
   const onQuantityChange = (qty: number) => {
-    console.log("now updating", qty);
     updateQuantity({
       product_id: productId,
       unit_amount: price,
       quantity: qty.toString(),
-      cart_id: cartId,
+      cart_id: cartId || cart?.cart_id,
     });
   };
 
   const onAddQty = () => {
-    console.log("onAddQty called", formattedCartQty);
-    const currentQty = formattedCartQty;
-    const newQty = currentQty + 1;
-    setQuantity(newQty);
-    queryClient.setQueryData(["cartItems"], (oldCart: any) => {
-      if (!oldCart) return oldCart;
-      const updatedCart = { ...oldCart } as CartType;
-      const item = updatedCart.cart_items.find(
-        (item) => item.product_id === productId
-      );
-      if (item) {
-        // NEED TO CHECK THE TYPE OF NEW QUANTITY DEFAULT WAS A NUMBER
-        item.quantity = String(newQty);
-      }
-      return updatedCart;
-    });
-
-    if (currentQty === 4) {
+    if (formattedCartQty >= 4) {
       toast("You can only add up to 4 items", {
         icon: "👏",
         duration: 3000,
         style: {
           borderRadius: "10px",
-          background: "#333",
+          background: "#18181b",
           color: "#fff",
         },
       });
       return;
     }
-    const debounceFunction = debounce(onQuantityChange, 6000);
-    debounceFunction(newQty);
+
+    const newQty = formattedCartQty + 1;
+    queryClient.setQueryData(["cartItems"], (oldCart: CartType | undefined) => {
+      if (!oldCart) return oldCart;
+      const updatedCart = structuredClone(oldCart);
+      const item = updatedCart.cart_items.find(
+        (i) => i.product_id === productId
+      );
+      if (item) {
+        item.quantity = String(newQty);
+      }
+      return updatedCart;
+    });
+
+    onQuantityChange(newQty);
   };
+
   const onRemoveQty = () => {
-    const currentQty = formattedCartQty;
-    setQuantity(currentQty - 1);
-    if (currentQty > 0) {
-      onQuantityChange(currentQty - 1);
+    if (formattedCartQty <= 0) return;
+    const newQty = formattedCartQty - 1;
+    onQuantityChange(newQty);
+  };
+
+  const onBuyNow = async () => {
+    if (formattedCartQty > 0) {
+      router.push("/cart");
+      return;
+    }
+
+    try {
+      setIsBuyingNow(true);
+      await mutateAsync({ id: productId, price });
+      router.push("/cart");
+    } catch {
+      // Redirect or error toast handled in useAddToCart
+    } finally {
+      setIsBuyingNow(false);
     }
   };
 
-  const onBuyNow = () => {
-    setIsCartQtyVisible(false);
-    mutate({ id: productId });
-    setTimeout(() => {
-      router.push("/cart");
-    }, 1000);
-  };
-
   return (
-    <Card className="py-4">
-      <CardHeader className="pb-0 pt-2 px-4 flex items-start gap-2 justify-center">
-        <ProductServices />
-      </CardHeader>
-      <Divider className="my-1" />
-      <CardBody className="overflow-visible py-2">
-        <div className="gap-3 flex flex-col">
-          {Number(cartQty) > 0 && isCartQtyVisible ? (
-            <div className="w-full flex justify-between items-center">
-              <Button
-                isIconOnly
-                size="md"
-                color="primary"
-                variant="faded"
-                aria-label="increase quantity"
-                style={{
-                  fontSize: "1.2rem",
-                }}
-                onClick={onRemoveQty}
-              >
-                -
-              </Button>
-              <span>{cartQty}</span>
-              <Button
-                isIconOnly
-                size="md"
-                color="primary"
-                variant="faded"
-                aria-label="increase quantity"
-                style={{
-                  fontSize: "1.2rem",
-                }}
-                onClick={onAddQty}
-              >
-                +
-              </Button>
+    <div className="space-y-3">
+      {formattedCartQty > 0 ? (
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          {/* Quantity Stepper Pill */}
+          <div className="flex items-center justify-between gap-4 px-2 py-1.5 rounded-full bg-zinc-900 border border-zinc-700 sm:min-w-[160px]">
+            <button
+              type="button"
+              onClick={onRemoveQty}
+              disabled={isUpdatingQty}
+              aria-label="Decrease quantity"
+              className="w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 text-white flex items-center justify-center transition-colors disabled:opacity-40"
+            >
+              <FiMinus className="text-sm" />
+            </button>
+
+            <div className="text-center leading-tight">
+              <span className="text-sm font-bold text-white block">
+                {formattedCartQty}
+              </span>
+              <span className="text-[10px] text-brand font-semibold block">
+                In Cart
+              </span>
             </div>
-          ) : (
-            <form onSubmit={handleAddToCart}>
-              <Button
-                type="submit"
-                color="primary"
-                isLoading={isAdding}
-                isDisabled={isAdding}
-                variant="solid"
-                fullWidth
-              >
-                Add to Cart
-              </Button>
-            </form>
-          )}
+
+            <button
+              type="button"
+              onClick={onAddQty}
+              disabled={isUpdatingQty}
+              aria-label="Increase quantity"
+              className="w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 text-white flex items-center justify-center transition-colors disabled:opacity-40"
+            >
+              <FiPlus className="text-sm" />
+            </button>
+          </div>
+
+          {/* Go to Cart / Buy Now */}
           <Button
             onClick={onBuyNow}
-            color="primary"
-            variant="bordered"
-            fullWidth
+            isLoading={isBuyingNow}
+            size="lg"
+            className="flex-1 rounded-full bg-brand hover:bg-brand-light text-black font-bold text-sm shadow-lg"
+            endContent={<FiArrowRight className="text-base" />}
+          >
+            Proceed to Cart
+          </Button>
+        </div>
+      ) : (
+        <div className="flex flex-col sm:flex-row items-stretch gap-3">
+          <form onSubmit={handleAddToCart} className="flex-1">
+            <Button
+              type="submit"
+              fullWidth
+              size="lg"
+              isLoading={isAdding}
+              isDisabled={isAdding || isBuyingNow}
+              variant="bordered"
+              className="rounded-full border-zinc-700 hover:border-white bg-zinc-900/80 text-white font-semibold text-sm transition-colors"
+              startContent={
+                !isAdding ? <FiShoppingCart className="text-base" /> : undefined
+              }
+            >
+              Add to Cart
+            </Button>
+          </form>
+
+          <Button
+            onClick={onBuyNow}
+            size="lg"
+            isLoading={isBuyingNow}
+            isDisabled={isAdding || isBuyingNow}
+            className="flex-1 rounded-full bg-brand hover:bg-brand-light text-black font-bold text-sm shadow-lg transition-colors"
           >
             Buy Now
           </Button>
         </div>
-      </CardBody>
-    </Card>
+      )}
+    </div>
   );
 };
+
 export default CardCTA;

@@ -1,12 +1,12 @@
 "use client";
 
 import { getProduct } from "@/actions/getProduct";
-import useGetCart from "@/hooks/useGetCart";
 import { cloudinaryImage } from "@/services/cloudinary";
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import React from "react";
-import CardCTA from "./CTA/Card";
+import { FiChevronRight } from "react-icons/fi";
 import ImageGallery from "./ImageGallery";
 import ProductInfo from "./ProductInfo";
 
@@ -17,7 +17,6 @@ type ProductDetailProps = {
 const ProductDetail: React.FC<ProductDetailProps> = ({ id }) => {
   const {
     data: product,
-    isLoading: isProductLoading,
     isError: isProductError,
     error: productError,
   } = useQuery({
@@ -25,63 +24,70 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ id }) => {
     queryFn: () => getProduct(id),
   });
 
-  const {
-    data: cart,
-    isInitialLoading: isCartLoading,
-    isError: isCartError,
-    error: cartError,
-  } = useGetCart();
+  if (isProductError) throw productError;
 
   if (!product) {
     notFound();
   }
 
-  if (isProductError) throw productError;
+  const { name, description, price, image_url, product_id, createdAt } = product;
 
-  const { name, description, price, image_url, product_id } = product;
   const productImage = cloudinaryImage({
     imageUrl: image_url,
-    height: 500,
-    width: 500,
+    height: 700,
+    width: 700,
   });
 
-  console.log("cart", cart);
+  const thumbnailImage = cloudinaryImage({
+    imageUrl: image_url,
+    height: 160,
+    width: 160,
+  });
 
-  let userCart = cart?.cart_items || [];
-  let cartItemsIds: Record<string, string> = {};
-  if (!isCartError && !!cart) {
-    userCart.map((item) => {
-      cartItemsIds[item.product_id] = item.quantity.toString();
-    });
-  }
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-10">
-      {/* white overlay background applied to hide the empty space because of the grid */}
-      {/* <section className="shadow-gray-300 shadow-2xl bg-white rounded-lg"> */}
-      <div className="flex items-center justify-center h-[400px] bg-white rounded-lg overflow-hidden">
-        <div className="">
-          <ImageGallery src={productImage} />
+    <div className="space-y-6">
+      {/* Breadcrumb Navigation */}
+      <nav
+        aria-label="Breadcrumb"
+        className="flex items-center gap-1.5 text-xs text-zinc-400 flex-wrap"
+      >
+        <Link href="/" className="hover:text-white transition-colors">
+          Home
+        </Link>
+        <FiChevronRight className="text-zinc-600 flex-shrink-0" />
+        <Link href="/products" className="hover:text-white transition-colors">
+          Products
+        </Link>
+        <FiChevronRight className="text-zinc-600 flex-shrink-0" />
+        <span className="text-brand font-semibold truncate max-w-[240px] sm:max-w-md">
+          {name}
+        </span>
+      </nav>
+
+      {/* Main 2-Column Product Showcase */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* Left: Sticky Product Image Gallery */}
+        <div className="lg:col-span-6 lg:sticky lg:top-20">
+          <ImageGallery
+            src={productImage}
+            thumbnailSrc={thumbnailImage}
+            alt={name}
+          />
+        </div>
+
+        {/* Right: Title, Price, Actions & Collapsible Details */}
+        <div className="lg:col-span-6">
+          <ProductInfo
+            description={description}
+            price={price}
+            productName={name}
+            productId={product_id}
+            createdAt={createdAt}
+          />
         </div>
       </div>
-      {/* </section> */}
-      <section className="space-y-3 flex-1 lg:col-span-2">
-        <ProductInfo
-          description={description}
-          price={price}
-          productName={name}
-          productId={product_id}
-        />
-      </section>
-      {/* CTA Container for larger screen */}
-      <section className="hidden lg:block">
-        <CardCTA
-          productId={product_id}
-          price={price}
-          cartQty={cartItemsIds[product_id] || "0"}
-          cartId={cart?.cart_id}
-        />
-      </section>
     </div>
   );
 };
+
 export default ProductDetail;

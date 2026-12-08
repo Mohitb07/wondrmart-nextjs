@@ -143,11 +143,13 @@ const ProductDetailPage: React.FC<ProductDetailProps> = async ({ params }) => {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       )}
-      <Container>
-        <main className="p-3 space-y-5 min-h-full">
-          <ProductDetail id={productId} />
-        </main>
-      </Container>
+      <div className="min-h-screen bg-zinc-950 text-zinc-100">
+        <Container styles="py-6 sm:py-8">
+          <main className="min-h-full">
+            <ProductDetail id={productId} />
+          </main>
+        </Container>
+      </div>
     </Hydrate>
   );
 };

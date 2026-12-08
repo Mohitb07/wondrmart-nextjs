@@ -6,7 +6,7 @@ type ProductCount = {
 };
 
 export const getProductsCount = async (
-  filters: string,
+  filters: string, categorySlug?: string, brandIds: string[] = [],
 ): Promise<ProductCount> => {
   try {
     const baseUrl =
@@ -15,7 +15,7 @@ export const getProductsCount = async (
         : BASE_URL;
 
     const res = await axios.post(`${baseUrl}/products-count`, {
-      query: filters,
+      query: filters, ...(categorySlug ? { categorySlug, brandIds } : {}),
     });
     return res.data;
   } catch (error) {

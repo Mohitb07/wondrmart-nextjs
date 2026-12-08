@@ -2,36 +2,50 @@
 
 import React, { useEffect, useState } from "react";
 import { BsSearch } from "react-icons/bs";
-import { debounce } from "@/lib/utils";
+import { FiX } from "react-icons/fi";
+import { HiSparkles } from "react-icons/hi2";
+import { debounce } from "@/lib/format";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { SEARCH_FIELD_CUSTOM_PLACEHOLDERS } from "@/constants";
+import { SEARCH_FIELD_CUSTOM_PLACEHOLDERS } from "@/constants/search";
 
-const Search = () => {
+interface SearchProps {
+  className?: string;
+}
+
+const Search: React.FC<SearchProps> = ({ className = "" }) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
-  const [animState, setAnimState] = useState<"idle" | "exit" | "enter-prepare">("idle");
+  const [animState, setAnimState] = useState<"idle" | "exit" | "enter-prepare">(
+    "idle",
+  );
   const [search, setSearch] = useState(searchParams.get("q") || "");
   const [isFocused, setIsFocused] = useState(false);
 
+  // Synchronize internal state whenever URL search param changes
+  useEffect(() => {
+    const currentQ = searchParams.get("q") || "";
+    setSearch(currentQ);
+  }, [searchParams]);
+
+  // Animated placeholder cycling
   useEffect(() => {
     const interval = setInterval(() => {
-      // Phase 1: Slide current text up and fade out
       setAnimState("exit");
 
-      // Phase 2: After 300ms fade-out, update text and prepare at bottom
       setTimeout(() => {
-        setPlaceholderIndex((prev) => (prev + 1) % SEARCH_FIELD_CUSTOM_PLACEHOLDERS.length);
+        setPlaceholderIndex(
+          (prev) => (prev + 1) % SEARCH_FIELD_CUSTOM_PLACEHOLDERS.length,
+        );
         setAnimState("enter-prepare");
 
-        // Phase 3: Immediately slide in from bottom to center
         setTimeout(() => {
           setAnimState("idle");
         }, 30);
       }, 300);
-    }, 3500); // 3.5s interval for a calm, subtle transition
+    }, 3500);
 
     return () => clearInterval(interval);
   }, []);
@@ -39,15 +53,21 @@ const Search = () => {
   const debouncedSearch = React.useMemo(
     () =>
       debounce((query: string) => {
-        const params = new URLSearchParams(window.location.search);
-        if (!query.length) {
-          params.delete("q");
-        } else {
-          params.set("q", query);
+        if (pathname === "/products") {
+          const params = new URLSearchParams(window.location.search);
+          if (!query.length) {
+            params.delete("q");
+          } else {
+            params.set("q", query);
+          }
+          params.delete("page");
+          const qs = params.toString();
+          router.push(qs ? `/products?${qs}` : "/products", { scroll: false });
+        } else if (pathname === "/" && query.trim().length > 0) {
+          router.push(`/products?q=${encodeURIComponent(query.trim())}`);
         }
-        router.push(`${pathname}?${params.toString()}`, { scroll: false });
       }, 300),
-    [pathname, router]
+    [pathname, router],
   );
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -56,32 +76,74 @@ const Search = () => {
     debouncedSearch(val);
   };
 
+  const handleClear = () => {
+    setSearch("");
+    if (pathname === "/products") {
+      const params = new URLSearchParams(window.location.search);
+      params.delete("q");
+      params.delete("page");
+      const qs = params.toString();
+      router.push(qs ? `/products?${qs}` : "/products", { scroll: false });
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pathname === "/products") {
+      const params = new URLSearchParams(window.location.search);
+      if (!search.trim()) {
+        params.delete("q");
+      } else {
+        params.set("q", search.trim());
+      }
+      params.delete("page");
+      const qs = params.toString();
+      router.push(qs ? `/products?${qs}` : "/products", { scroll: false });
+    } else if (search.trim()) {
+      router.push(`/products?q=${encodeURIComponent(search.trim())}`);
+    } else {
+      router.push("/products");
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape") {
+      handleClear();
+      (e.target as HTMLInputElement).blur();
+    }
+  };
+
   return (
-    <div className="flex items-center justify-center my-3 md:my-0 relative">
+    <form
+      onSubmit={handleSubmit}
+      className={`w-full flex items-center relative ${className}`}
+    >
       <div
         role="searchbox"
         tabIndex={0}
-        className={`flex items-center bg-zinc-900 rounded-md px-3 w-full mx-3 md:mx-0 md:w-2/3 transition-all duration-300 ease-in-out ${
+        className={`flex items-center w-full bg-zinc-900/90 backdrop-blur-md rounded-full pl-3.5 pr-1.5 py-1.5 border transition-all duration-200 ${
           isFocused
-            ? "ring-2 ring-zinc-500 ring-offset-2 ring-offset-zinc-900"
-            : ""
+            ? "border-gray-700 ring-2 ring-gray-700/20 bg-zinc-900"
+            : "border-zinc-700/80 hover:border-zinc-600"
         }`}
       >
-        <BsSearch className="text-zinc-400 flex-shrink-0" />
+        {/* Left Sparkle / AI Icon matching reference */}
+        {/* <HiSparkles className="text-amber-400 text-lg flex-shrink-0 mr-2 animate-pulse" /> */}
+
         <div className="relative flex-1 flex items-center min-w-0">
-          {/* Subtle animated placeholder overlay when search input is empty */}
+          {/* Animated placeholder overlay when input is empty */}
           {!search && (
-            <div className="absolute left-3 pointer-events-none text-zinc-500 text-sm overflow-hidden h-6 flex items-center select-none">
+            <div className="absolute left-0 pointer-events-none text-zinc-400 text-xs sm:text-sm overflow-hidden h-6 flex items-center select-none truncate">
               <span
                 className={`transform inline-block ${
                   animState === "exit"
                     ? "-translate-y-3 opacity-0 transition-all duration-300 ease-in"
                     : animState === "enter-prepare"
-                    ? "translate-y-3 opacity-0 transition-none"
-                    : "translate-y-0 opacity-100 transition-all duration-300 ease-out"
+                      ? "translate-y-3 opacity-0 transition-none"
+                      : "translate-y-0 opacity-100 transition-all duration-300 ease-out"
                 }`}
               >
-                Search {SEARCH_FIELD_CUSTOM_PLACEHOLDERS[placeholderIndex]}
+                Search for {SEARCH_FIELD_CUSTOM_PLACEHOLDERS[placeholderIndex]}
               </span>
             </div>
           )}
@@ -91,13 +153,35 @@ const Search = () => {
             onBlur={() => setIsFocused(false)}
             value={search}
             onChange={handleChange}
-            type="search"
+            onKeyDown={handleKeyDown}
+            type="text"
             aria-label="Search products"
-            className="w-full bg-zinc-900 outline-none p-3 text-sm text-zinc-100"
+            className="w-full bg-transparent outline-none text-xs sm:text-sm text-zinc-100 placeholder-transparent"
           />
         </div>
+
+        {/* Clear search icon button */}
+        {!!search && (
+          <button
+            type="button"
+            onClick={handleClear}
+            aria-label="Clear search"
+            className="p-1 rounded-full text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors mr-1 flex-shrink-0"
+          >
+            <FiX className="text-sm" />
+          </button>
+        )}
+
+        {/* Circular Action Search Button (matches reference image) */}
+        <button
+          type="submit"
+          aria-label="Search"
+          className="w-8 h-8 rounded-full bg-white hover:bg-white/60 text-black flex items-center justify-center transition-all flex-shrink-0 shadow-sm active:scale-95"
+        >
+          <BsSearch className="text-xs" />
+        </button>
       </div>
-    </div>
+    </form>
   );
 };
 

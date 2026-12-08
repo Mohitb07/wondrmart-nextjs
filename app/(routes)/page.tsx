@@ -1,21 +1,20 @@
+import React, { Suspense } from "react";
 import Container from "@/common/Container";
-import Search from "@/common/Search";
-import { dehydrate, Hydrate } from "@tanstack/react-query";
-import { getProductsCount } from "@/actions/getProductsCount";
-import getQueryClient from "./components/getQueryClient";
+import Link from "next/link";
+import { FiChevronRight } from "react-icons/fi";
 import ProductsList from "./components/ProductsList";
-import Banner from "./components/Banner";
-import SortProducts from "./components/Sort";
+import HeroSection from "./components/HeroSection";
+import CategorySection from "./components/CategorySection";
 import type { Metadata } from "next";
 import { siteConfig } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Top Deals Online | wondrMart",
+  title: "Hot Deals Online | wondrMart",
   description:
-    "Shop the best deals on electronics, fashion, home essentials, and more at wondrMart. Fast shipping, easy returns, and unbeatable prices every day.",
+    "Shop the hottest deals on electronics, fashion, home essentials, and more at wondrMart. Fast shipping, easy returns, and unbeatable prices every day.",
   keywords: [
     "online shopping",
-    "top deals",
+    "hot deals",
     "electronics",
     "fashion deals",
     "home essentials",
@@ -26,7 +25,7 @@ export const metadata: Metadata = {
     canonical: siteConfig.url,
   },
   openGraph: {
-    title: "wondrMart — Top Deals Online",
+    title: "wondrMart — Hot Deals Online",
     description:
       "Discover unbeatable deals on electronics, fashion, and more at wondrMart. Shop smarter, save bigger.",
     url: siteConfig.url,
@@ -36,7 +35,7 @@ export const metadata: Metadata = {
         url: `${siteConfig.url}/images/og-image.png`,
         width: 1200,
         height: 630,
-        alt: "wondrMart — Top Deals Online",
+        alt: "wondrMart — Hot Deals Online",
       },
     ],
     locale: "en_US",
@@ -44,32 +43,14 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "wondrMart — Top Deals Online",
+    title: "wondrMart — Hot Deals Online",
     description:
-      "Shop the best deals on electronics, fashion, and home essentials at wondrMart.",
+      "Shop the hottest deals on electronics, fashion, and home essentials at wondrMart.",
     images: [`${siteConfig.url}/images/og-image.png`],
   },
 };
 
-type HomeProps = {
-  searchParams: {
-    q: string;
-    page: string;
-    sort: string;
-  };
-};
-
-export default async function Home({ searchParams }: HomeProps) {
-  const { q = "", page, sort } = searchParams;
-  const queryClient = getQueryClient();
-
-  await queryClient.prefetchQuery({
-    queryKey: ["productsCount", q],
-    queryFn: () => getProductsCount(q),
-  });
-
-  const dehydratedState = dehydrate(queryClient);
-
+export default function Home() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -83,7 +64,7 @@ export default async function Home({ searchParams }: HomeProps) {
           "@type": "SearchAction",
           target: {
             "@type": "EntryPoint",
-            urlTemplate: `${siteConfig.url}/?q={search_term_string}`,
+            urlTemplate: `${siteConfig.url}/products?q={search_term_string}`,
           },
           "query-input": "required name=search_term_string",
         },
@@ -102,28 +83,49 @@ export default async function Home({ searchParams }: HomeProps) {
   };
 
   return (
-    <Hydrate state={dehydratedState}>
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="wrapper">
-        <Banner />
-        <Container styles="search-container">
-          <Search />
-        </Container>
-      </div>
-      <div>
+      <HeroSection />
+      <CategorySection />
+      <section className="w-full py-4 sm:py-6 bg-zinc-950">
         <Container>
-          <main className="p-3 space-y-5 py-8">
-            <div className="flex items-baseline">
-              <h1 className="text-3xl lg:text-4xl font-bold mr-auto">Top Deals</h1>
-              <SortProducts sortby={sort} />
+          <main className="space-y-6 py-4">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white tracking-tight">
+                  Hot Deals
+                </h1>
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand/15 text-brand border border-brand/30">
+                  Limited Picks
+                </span>
+              </div>
+
+              <Link
+                href="/products"
+                className="text-sm text-zinc-400 hover:text-white font-medium flex items-center gap-0.5 transition-colors"
+              >
+                View All <FiChevronRight className="w-4 h-4" />
+              </Link>
             </div>
-            <ProductsList />
+            <Suspense
+              fallback={
+                <div className="flex justify-center items-center h-[360px]">
+                  <div className="w-7 h-7 rounded-full border-2 border-brand border-t-transparent animate-spin" />
+                </div>
+              }
+            >
+              <ProductsList
+                maxItems={6}
+                showPagination={false}
+                ignoreUrlFilters
+              />
+            </Suspense>
           </main>
         </Container>
-      </div>
-    </Hydrate>
+      </section>
+    </>
   );
 }

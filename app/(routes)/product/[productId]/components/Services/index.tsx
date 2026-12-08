@@ -4,26 +4,55 @@ import { FaAward } from "react-icons/fa6";
 import { MdOutlineSecurity } from "react-icons/md";
 import { IoIosReturnLeft } from "react-icons/io";
 
+const SERVICES = [
+  {
+    icon: TbTruckDelivery,
+    title: "Free Delivery",
+    subtitle: "Fast, tracked shipping",
+  },
+  {
+    icon: FaAward,
+    title: "Quality Assured",
+    subtitle: "100% genuine products",
+  },
+  {
+    icon: MdOutlineSecurity,
+    title: "1 Year Warranty",
+    subtitle: "Manufacturer coverage",
+  },
+  {
+    icon: IoIosReturnLeft,
+    title: "7 Day Return",
+    subtitle: "Hassle-free returns",
+  },
+];
+
 const ProductServices = () => {
   return (
-    <>
-      <div className="flex flex-col items-center">
-        <TbTruckDelivery className="text-3xl text-primary" />
-        <span className="text-xs text-center">Free Delivery</span>
-      </div>
-      <div className="flex flex-col items-center">
-        <FaAward className="text-3xl text-primary" />
-        <span className="text-xs text-center">Quality Assured</span>
-      </div>
-      <div className="flex flex-col items-center">
-        <MdOutlineSecurity className="text-3xl text-primary" />
-        <span className="text-xs text-center">1 Year Warranty</span>
-      </div>
-      <div className="flex flex-col items-center">
-        <IoIosReturnLeft className="text-3xl text-primary" />
-        <span className="text-xs text-center">7 Day Return</span>
-      </div>
-    </>
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {SERVICES.map((service) => {
+        const Icon = service.icon;
+        return (
+          <div
+            key={service.title}
+            className="flex items-center gap-3 rounded-xl bg-zinc-900/70 border border-zinc-800/90 px-3.5 py-3"
+          >
+            <div className="w-9 h-9 rounded-lg bg-brand/10 border border-brand/25 flex items-center justify-center flex-shrink-0">
+              <Icon className="text-lg text-brand" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-white truncate">
+                {service.title}
+              </p>
+              <p className="text-[11px] text-zinc-400 truncate">
+                {service.subtitle}
+              </p>
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 };
+
 export default ProductServices;

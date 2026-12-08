@@ -12,10 +12,16 @@ type Error = AxiosError<
   any
 >;
 
-const useGetProductsCount = (queryKey: string) => {
+const useGetProductsCount = (
+  queryKey: string,
+  categorySlug?: string,
+  brandIds: string[] = [],
+  enabled = true
+) => {
   const query = useQuery<{ count: number }, Error>({
-    queryKey: ["productsCount", queryKey],
-    queryFn: () => getProductsCount(queryKey),
+    queryKey: ["productsCount", queryKey, categorySlug, brandIds],
+    queryFn: () => getProductsCount(queryKey, categorySlug, brandIds),
+    enabled,
     refetchOnWindowFocus: false,
     retry: 2,
     onError: (err) => {

@@ -169,8 +169,8 @@ export default function OtpInput({
                 isInvalid
                   ? "border-danger text-danger focus:border-danger"
                   : isFilled
-                    ? "border-default-400 text-foreground focus:border-[#BEF264]"
-                    : "border-default-200 hover:border-default-400 focus:border-[#BEF264]"
+                    ? "border-default-400 text-foreground focus:border-brand-light"
+                    : "border-default-200 hover:border-default-400 focus:border-brand-light"
               }
               ${
                 isDisabled ? "opacity-50 cursor-not-allowed bg-default-100" : ""

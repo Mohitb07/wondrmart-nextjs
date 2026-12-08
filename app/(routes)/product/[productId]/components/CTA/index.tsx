@@ -6,7 +6,7 @@ import useAddToCart from "@/hooks/useAddToCart";
 import useUpdateQuantity from "@/hooks/useUpdateQty";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
-import { debounce } from "@/lib/utils";
+import { debounce } from "@/lib/format";
 import { useQueryClient } from "@tanstack/react-query";
 import { CartType } from "@/types";
 import useGetCart from "@/hooks/useGetCart";

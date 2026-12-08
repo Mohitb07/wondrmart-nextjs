@@ -6,7 +6,7 @@ import {
   placeholder,
   responsive,
 } from "@cloudinary/react";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice } from "@/lib/format";
 import { cloudinaryImage } from "@/services/cloudinary";
 
 import Link from "next/link";
@@ -118,13 +118,13 @@ const ProductCard = ({
             </div>
             <div>
               <div className="flex items-center justify-end text-[1rem] max-sm:text-sm gap-2 w-[6rem]">
-                {/* <button className="bg-[#BEF264] text-black font-bold rounded-tl-xl rounded-bl-xl px-3 py-1">
+                {/* <button className="bg-brand-light text-black font-bold rounded-tl-xl rounded-bl-xl px-3 py-1">
                 -
               </button> */}
-                {/* <button disabled className="bg-[#BEF264] text-black font-bold py-1 w-6 text-center">
+                {/* <button disabled className="bg-brand-light text-black font-bold py-1 w-6 text-center">
                 1
               </button>
-              <button className=" bg-[#BEF264] rounded-tr-xl rounded-br-xl px-3 text-black font-bold py-1 ">
+              <button className=" bg-brand-light rounded-tr-xl rounded-br-xl px-3 text-black font-bold py-1 ">
                 +
               </button> */}
                 {formattedCartQty > 0 ? (

@@ -5,14 +5,22 @@ import { getAllProducts } from "@/actions/getProducts";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CustomError, Product } from "../types";
 
-const useGetProducts = (queryKey: string, page: string, sortby: string) => {
+const useGetProducts = (
+  queryKey: string,
+  page: string,
+  sortby: string,
+  categorySlug?: string,
+  brandIds: string[] = [],
+  limit?: number
+) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const query = useQuery<Product[], CustomError>({
-    queryKey: ["products", queryKey, page, sortby],
-    queryFn: () => getAllProducts(queryKey, page, sortby),
+    queryKey: ["products", queryKey, page, sortby, categorySlug, brandIds, limit],
+    queryFn: () =>
+      getAllProducts(queryKey, page, sortby, categorySlug, brandIds, limit),
     keepPreviousData: true,
     refetchOnWindowFocus: false,
   });

@@ -11,6 +11,12 @@
   --primary: hsl(3.2, 66.9%, 49.8%);
   --text: #000;
   --color-bg: hsl(3.2, 66.9%, 99%);
+  --brand: #90C54C;
+  --brand-light: #BEF264;
+  --brand-light-hover: #aee64f;
+  --brand-rgb: 144 197 76;
+  --brand-light-rgb: 190 242 100;
+  --brand-light-hover-rgb: 174 230 79;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -110,10 +116,6 @@ html::-webkit-scrollbar-thumb {
   top: 60%;
   left: 50%;
   transform: translate(-50%, -60%);
-}
-
-header {
-  padding-inline: 0.75rem !important;
 }
 
 .products-grid {

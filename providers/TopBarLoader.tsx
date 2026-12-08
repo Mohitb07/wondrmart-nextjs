@@ -1,6 +1,7 @@
 "use client";
 
 import { AppProgressBar as ProgressBar } from "next-nprogress-bar";
+import { BRAND_COLORS } from "@/constants/theme";
 
 const TopLoaderProvider = ({ children }: { children: React.ReactNode }) => {
   return (
@@ -8,7 +9,7 @@ const TopLoaderProvider = ({ children }: { children: React.ReactNode }) => {
       {children}
       <ProgressBar
         height="4px"
-        color="#BEF264"
+        color={BRAND_COLORS.brandLight}
         options={{ showSpinner: false }}
         shallowRouting
       />

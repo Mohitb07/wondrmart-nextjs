@@ -1,5 +1,6 @@
 import { nextui } from "@nextui-org/react";
 import type { Config } from "tailwindcss";
+import { BRAND_COLORS } from "./constants/theme";
 
 const config: Config = {
   content: [
@@ -10,6 +11,13 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      colors: {
+        brand: {
+          DEFAULT: "rgb(var(--brand-rgb) / <alpha-value>)",
+          light: "rgb(var(--brand-light-rgb) / <alpha-value>)",
+          "light-hover": "rgb(var(--brand-light-hover-rgb) / <alpha-value>)",
+        },
+      },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
         "gradient-conic":
@@ -30,16 +38,16 @@ const config: Config = {
               DEFAULT: "#fff",
               foreground: "#000",
             },
-            focus: "#FEA117",
+            focus: BRAND_COLORS.brand,
           },
         },
         light: {
           colors: {
             primary: {
-              DEFAULT: "#FEA117",
-              foreground: "#fff",
+              DEFAULT: BRAND_COLORS.brand,
+              foreground: "#000",
             },
-            focus: "#FEA117",
+            focus: BRAND_COLORS.brand,
           },
         },
       },

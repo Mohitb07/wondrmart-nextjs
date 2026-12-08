@@ -1,0 +1,17 @@
+export const SEARCH_FIELD_CUSTOM_PLACEHOLDERS = [
+  "wondrMart",
+  "food",
+  "electronics",
+  "fashion",
+  "home & kitchen",
+  "health & beauty",
+  "baby products",
+  "sports & fitness",
+  "automotive & industrial",
+  "books & stationery",
+  "gaming",
+  "computing",
+  "pet supplies",
+  "garden & outdoors",
+  "other categories",
+];

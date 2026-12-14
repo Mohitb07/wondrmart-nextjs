@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { Button, Input, Link } from "@nextui-org/react";
-import { EyeFilledIcon, EyeSlashFilledIcon } from "@/SVG";
+import { Button } from "@nextui-org/react";
+import AuthField from "../AuthField";
 import NextLink from "next/link";
-import { HiOutlineExclamationCircle } from "react-icons/hi";
+import { FiAlertCircle, FiArrowRight, FiLock, FiMail } from "react-icons/fi";
 import useLogin from "@/hooks/useLogin";
 import { SignInFormData } from "@/types";
 import { useFormik } from "formik";
@@ -22,7 +21,6 @@ export const loginValidationSchema = yup.object({
 });
 
 export default function SignInBody() {
-  const [isVisible, setIsVisible] = useState(false);
   const { isLoading: isLoggingIn, mutate, isError, error, reset } = useLogin();
 
   const formik = useFormik<SignInFormData>({
@@ -33,8 +31,6 @@ export default function SignInBody() {
     validationSchema: loginValidationSchema,
     onSubmit: async (values) => mutate(values),
   });
-
-  const toggleVisibility = () => setIsVisible(!isVisible);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     formik.handleChange(e);
@@ -58,18 +54,19 @@ export default function SignInBody() {
   return (
     <>
       <form
-        className="space-y-5 md:space-y-4"
+        className="grid gap-5"
+        aria-busy={isLoggingIn}
         noValidate
         method="post"
         onSubmit={formik.handleSubmit}
       >
         {isError && isUnverified && (
-          <div className="p-4 rounded-xl bg-warning-50 dark:bg-warning-900/20 border border-warning-200 dark:border-warning-800 text-warning-900 dark:text-warning-200 space-y-3 text-sm">
+          <div role="alert" className="space-y-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
             <div className="flex items-start gap-2.5">
-              <HiOutlineExclamationCircle className="w-5 h-5 text-warning-600 dark:text-warning-400 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold">Email Verification Required</p>
-                <p className="text-xs text-default-600 dark:text-default-400 mt-0.5">
+              <FiAlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+              <div className="min-w-0 break-words">
+                <p className="font-semibold">Verify your email</p>
+                <p className="mt-1 text-xs text-amber-100/90">
                   {error?.response?.data?.message ||
                     error?.response?.data?.errors?.[0]?.message ||
                     "Please verify your email address to log in."}
@@ -85,75 +82,65 @@ export default function SignInBody() {
                 href={`/auth/verify-otp?email=${encodeURIComponent(
                   formik.values.email
                 )}`}
-                className="font-semibold text-xs"
+                radius="sm"
+                endContent={<FiArrowRight aria-hidden="true" />}
               >
-                Verify Email Now →
+                Verify email
               </Button>
             </div>
           </div>
         )}
 
         {generalErrorMessage && (
-          <div className="p-3 rounded-xl bg-danger-50 dark:bg-danger-900/20 border border-danger-200 dark:border-danger-800 text-danger text-xs font-medium">
-            {generalErrorMessage}
+          <div role="alert" className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-200">
+            <FiAlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+            <p className="min-w-0 break-words">{generalErrorMessage}</p>
           </div>
         )}
 
-        <Input
-          isRequired
-          classNames={{ input: "text-base" }}
-          isInvalid={formik.touched.email && Boolean(formik.errors.email)}
-          value={formik.values.email}
-          onChange={handleChange}
-          variant="bordered"
-          label="Email"
-          name="email"
-          placeholder="Enter your email"
-          errorMessage={formik.touched.email && formik.errors.email}
-        />
-        <Input
-          isRequired
-          classNames={{ input: "text-base" }}
-          isInvalid={formik.touched.password && Boolean(formik.errors.password)}
-          value={formik.values.password}
-          onChange={handleChange}
-          label="Password"
-          variant="bordered"
-          name="password"
-          placeholder="Enter your password"
-          errorMessage={formik.touched.password && formik.errors.password}
-          endContent={
-            <button
-              className="focus:outline-none"
-              aria-label="Toggle password visibility"
-              type="button"
-              onClick={toggleVisibility}
-            >
-              {isVisible ? (
-                <EyeSlashFilledIcon className="text-2xl text-default-400 pointer-events-none" />
-              ) : (
-                <EyeFilledIcon className="text-2xl text-default-400 pointer-events-none" />
-              )}
-            </button>
-          }
-          type={isVisible ? "text" : "password"}
-        />
+          <AuthField
+            label="Email address"
+            isInvalid={formik.touched.email && Boolean(formik.errors.email)}
+            value={formik.values.email}
+            onChange={handleChange}
+            onBlur={formik.handleBlur}
+            name="email"
+            type="email"
+            autoComplete="username"
+            placeholder="you@example.com"
+            startContent={<FiMail aria-hidden="true" className="shrink-0 text-zinc-500" />}
+            errorMessage={formik.touched.email && formik.errors.email}
+          />
+          <AuthField
+            label="Password"
+            passwordField
+            isInvalid={formik.touched.password && Boolean(formik.errors.password)}
+            value={formik.values.password}
+            onChange={handleChange}
+            onBlur={formik.handleBlur}
+            name="password"
+            autoComplete="current-password"
+            placeholder="Enter your password"
+            startContent={<FiLock aria-hidden="true" className="shrink-0 text-zinc-500" />}
+            errorMessage={formik.touched.password && formik.errors.password}
+          />
         <Button
           isLoading={isLoggingIn}
+          isDisabled={isLoggingIn}
           type="submit"
-          className="w-full font-bold"
-          color="primary"
-          variant="shadow"
+          radius="sm"
+          className="h-12 w-full bg-brand font-semibold text-zinc-950 hover:bg-brand-light"
+          endContent={!isLoggingIn && <FiArrowRight aria-hidden="true" />}
         >
-          Sign In
+          {isLoggingIn ? "Signing in..." : "Sign in"}
         </Button>
-        <span className="flex items-center gap-2 justify-center text-slate-400 max-sm:text-sm">
-          Don&apos;t have an account?{" "}
-          <Link href="/auth/signup" as={NextLink} className="max-sm:text-sm">
-            Sign Up
-          </Link>
-        </span>
       </form>
+      <p className="mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-zinc-800 pt-5 text-sm text-zinc-400">
+        New to wondrMart?
+        <NextLink href="/auth/signup" className="rounded-sm font-semibold text-brand hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+          Create an account
+        </NextLink>
+      </p>
     </>
   );
 }

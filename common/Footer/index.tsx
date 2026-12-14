@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Container from "@/common/Container";
+import { useAuth } from "@/context/AuthContext";
 import { useCategories } from "@/hooks/useCatalog";
 import {
   FiPackage,
@@ -41,15 +42,19 @@ const SHOP_LINKS = [
   { label: "Checkout", href: "/checkout" },
 ];
 
-const ACCOUNT_LINKS = [
+const GUEST_ACCOUNT_LINKS = [
   { label: "Sign In", href: "/auth/signin" },
   { label: "Create Account", href: "/auth/signup" },
-  { label: "Admin Portal", href: "/admin/login" },
 ];
 
 export default function Footer() {
+  const { user, loading } = useAuth();
   const { data: categories = [] } = useCategories();
   const featuredCategories = categories.slice(0, 6);
+  const accountLinks = [
+    ...(!loading && !user ? GUEST_ACCOUNT_LINKS : []),
+    { label: "Admin Portal", href: "/admin/login" },
+  ];
 
   return (
     <footer className="w-full bg-zinc-950 border-t border-zinc-900 text-zinc-300 pt-12 pb-8 mt-16">
@@ -146,7 +151,7 @@ export default function Footer() {
               Account
             </h3>
             <ul className="space-y-2.5">
-              {ACCOUNT_LINKS.map((link) => (
+              {accountLinks.map((link) => (
                 <li key={link.label}>
                   <Link
                     href={link.href}

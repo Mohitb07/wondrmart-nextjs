@@ -13,6 +13,19 @@ type Error = AxiosError<
   any
 >;
 
+function getReturnPath() {
+  const next = new URLSearchParams(window.location.search).get("next");
+  if (!next?.startsWith("/") || next.startsWith("//") || /[\\\u0000-\u001f\u007f]/.test(next)) {
+    return "/";
+  }
+
+  const { origin } = window.location;
+  const target = new URL(next, origin);
+  if (target.origin !== origin || target.pathname.startsWith("//")) return "/";
+
+  return target.pathname + target.search + target.hash;
+}
+
 const useLogin = () => {
   const { login } = useAuth();
   const router = useRouter();
@@ -22,7 +35,7 @@ const useLogin = () => {
       await login(data.email, data.password);
     },
     onSuccess: () => {
-      router.push("/");
+      router.replace(getReturnPath());
     },
   });
 };

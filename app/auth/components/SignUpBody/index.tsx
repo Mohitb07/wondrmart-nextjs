@@ -1,219 +1,98 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Input, Link } from "@nextui-org/react";
-import { EyeFilledIcon, EyeSlashFilledIcon } from "@/SVG";
+import { Button } from "@nextui-org/react";
 import NextLink from "next/link";
+import { FiAlertCircle, FiArrowRight, FiLock, FiMail, FiUser } from "react-icons/fi";
 import useRegister from "@/hooks/useRegister";
 import { useFormik } from "formik";
-import { CustomError, SignUpFormData } from "@/types";
+import { SignUpFormData } from "@/types";
 import * as yup from "yup";
+import AuthField from "../AuthField";
 
 export const registerValidationSchema = yup.object({
   username: yup.string().required("Username is required"),
-  email: yup
-    .string()
-    .email("Invalid email address")
-    .required("Email is required"),
-  password: yup
-    .string()
-    .required("Password is required")
-    .min(8, "Password must be 8 characters long or more"),
-  confirmPassword: yup
-    .string()
-    .oneOf([yup.ref("password")], "Password must match")
-    .required("Password must be 8 characters long or more"),
+  email: yup.string().email("Invalid email address").required("Email is required"),
+  password: yup.string().required("Password is required").min(8, "Password must be at least 8 characters"),
+  confirmPassword: yup.string().required("Confirm your password").oneOf([yup.ref("password")], "Passwords must match"),
 });
 
-type SignUpFields = "username" | "email" | "password";
-
-const hasErrorForProperties = (
-  errors: CustomError | null,
-  properties: SignUpFields[]
-) => {
-  return properties.some((property) =>
-    errors?.response?.data?.errors?.find((err) => err.property === property)
-  );
-};
-
-const getErrorMessageForProperty = (
-  errors: CustomError | null,
-  property: SignUpFields
-) => {
-  const error = errors?.response?.data?.errors?.find(
-    (err) => err.property === property
-  );
-  return error ? error.message : null;
-};
+const fields = [
+  { name: "username", label: "Username", placeholder: "Enter your username", autoComplete: "username", icon: FiUser },
+  { name: "email", label: "Email address", placeholder: "you@example.com", autoComplete: "email", type: "email", icon: FiMail },
+  { name: "password", label: "Password", placeholder: "Enter your password", autoComplete: "new-password", passwordField: true, icon: FiLock },
+  { name: "confirmPassword", label: "Confirm password", placeholder: "Re-enter your password", autoComplete: "new-password", passwordField: true, icon: FiLock },
+] as const;
 
 export default function SignUpBody() {
-  const { mutate, isLoading, isError, error } = useRegister();
-  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] =
-    useState(false);
-
-  const togglePasswordVisibility = () =>
-    setIsPasswordVisible(!isPasswordVisible);
-  const toggleConfirmPasswordVisibility = () =>
-    setIsConfirmPasswordVisible(!isConfirmPasswordVisible);
-
+  const { mutate, isLoading, error, reset } = useRegister();
+  const [editedFields, setEditedFields] = useState<string[]>([]);
   const formik = useFormik<SignUpFormData>({
-    initialValues: {
-      username: "",
-      email: "",
-      password: "",
-      confirmPassword: "",
-    },
-    validateOnChange: true,
-    validateOnBlur: true,
+    initialValues: { username: "", email: "", password: "", confirmPassword: "" },
     validationSchema: registerValidationSchema,
-    onSubmit: async (values) => mutate(values),
+    onSubmit: (values) => {
+      setEditedFields([]);
+      mutate(values);
+    },
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    formik.handleChange(e);
-
-    if (isError && error?.response?.data?.errors) {
-      const fieldName = e.target.name;
-      error.response.data.errors = error.response.data.errors.filter(
-        (err) => err.property !== fieldName
-      );
-      formik.setFieldError(fieldName, "");
-    }
-  };
-
-  console.log("formik error", formik.errors, formik.touched);
+  const serverErrors = error?.response?.data?.errors ?? [];
+  const generalError = error && (
+    serverErrors.find(({ property }) => !fields.some(({ name }) => name === property))?.message ||
+    (!serverErrors.length && (error.response?.data?.message || "Couldn't create your account. Try again."))
+  );
 
   return (
     <>
-      <form
-        className="space-y-5 md:space-y-4"
-        noValidate
-        method="post"
-        onSubmit={formik.handleSubmit}
-      >
-        <Input
-          classNames={{ input: "text-base" }}
-          isInvalid={
-            (isError && hasErrorForProperties(error, ["username"])) ||
-            (formik.touched.username && Boolean(formik.errors.username))
-          }
-          isRequired
-          value={formik.values.username}
-          onChange={formik.handleChange}
-          variant="bordered"
-          type="text"
-          name="username"
-          label="Username"
-          placeholder="Enter your username"
-          errorMessage={
-            (isError && getErrorMessageForProperty(error, "username")) ||
-            (formik.touched.username && formik.errors.username)
-          }
-          onError={() => {
-            console.log("error");
-          }}
-        />
-        <Input
-          isRequired
-          classNames={{ input: "text-base" }}
-          isInvalid={
-            (isError && hasErrorForProperties(error, ["email"])) ||
-            (formik.touched.email && Boolean(formik.errors.email))
-          }
-          onChange={handleChange}
-          variant="bordered"
-          type="email"
-          name="email"
-          label="Email"
-          placeholder="Enter your email"
-          errorMessage={
-            (isError && getErrorMessageForProperty(error, "email")) ||
-            (formik.touched.email && formik.errors.email)
-          }
-          onError={() => {
-            console.log("error");
-          }}
-        />
-        <Input
-          isRequired
-          classNames={{ input: "text-base" }}
-          isInvalid={
-            (isError && hasErrorForProperties(error, ["password"])) ||
-            (formik.touched.password && Boolean(formik.errors.password))
-          }
-          onChange={formik.handleChange}
-          name="password"
-          label="Password"
-          variant="bordered"
-          placeholder="Enter your password"
-          errorMessage={
-            (isError && getErrorMessageForProperty(error, "password")) ||
-            (formik.touched.password && formik.errors.password)
-          }
-          endContent={
-            <button
-              aria-label="Toggle password visibility"
-              className="focus:outline-none"
-              type="button"
-              onClick={togglePasswordVisibility}
-            >
-              {isPasswordVisible ? (
-                <EyeSlashFilledIcon className="text-2xl text-default-400 pointer-events-none" />
-              ) : (
-                <EyeFilledIcon className="text-2xl text-default-400 pointer-events-none" />
-              )}
-            </button>
-          }
-          type={isPasswordVisible ? "text" : "password"}
-        />
-        <Input
-          classNames={{ input: "text-base" }}
-          isInvalid={
-            formik.touched.confirmPassword &&
-            Boolean(formik.errors.confirmPassword)
-          }
-          onChange={formik.handleChange}
-          isRequired
-          label="Confirm Password"
-          name="confirmPassword"
-          variant="bordered"
-          placeholder="Confirm your password"
-          errorMessage={
-            formik.touched.confirmPassword ? formik.errors.confirmPassword : ""
-          }
-          endContent={
-            <button
-              aria-label="Toggle password visibility"
-              className="focus:outline-none"
-              type="button"
-              onClick={toggleConfirmPasswordVisibility}
-            >
-              {isConfirmPasswordVisible ? (
-                <EyeSlashFilledIcon className="text-2xl text-default-400 pointer-events-none" />
-              ) : (
-                <EyeFilledIcon className="text-2xl text-default-400 pointer-events-none" />
-              )}
-            </button>
-          }
-          type={isConfirmPasswordVisible ? "text" : "password"}
-        />
+      <form className="grid gap-5" aria-busy={isLoading} noValidate method="post" onSubmit={formik.handleSubmit}>
+        {generalError && (
+          <div role="alert" className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-200">
+            <FiAlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+            <p className="min-w-0 break-words">{generalError}</p>
+          </div>
+        )}
+        {fields.map(({ icon: Icon, ...field }) => {
+          const { name } = field;
+          const serverMessage = !editedFields.includes(name) && serverErrors.find(({ property }) => property === name)?.message;
+          const message = serverMessage || (formik.touched[name] && formik.errors[name]);
+
+          return (
+            <AuthField
+              key={name}
+              {...field}
+              value={formik.values[name]}
+              onBlur={formik.handleBlur}
+              onChange={(event) => {
+                formik.handleChange(event);
+                if (generalError && !serverErrors.some(({ property }) => fields.some(({ name }) => name === property))) {
+                  reset();
+                } else if (serverMessage) {
+                  setEditedFields((current) => [...current, name]);
+                }
+              }}
+              isInvalid={!!message}
+              errorMessage={message}
+              startContent={<Icon aria-hidden="true" className="shrink-0 text-zinc-500" />}
+            />
+          );
+        })}
         <Button
           isLoading={isLoading}
+          isDisabled={isLoading}
           type="submit"
-          className="w-full font-bold"
-          color="primary"
-          variant="shadow"
+          radius="sm"
+          className="h-12 w-full bg-brand font-semibold text-zinc-950 hover:bg-brand-light"
+          endContent={!isLoading && <FiArrowRight aria-hidden="true" />}
         >
-          Sign Up
+          {isLoading ? "Creating account..." : "Create account"}
         </Button>
       </form>
-      <span className="flex items-center gap-2 justify-center text-slate-400 max-sm:text-sm">
-        Already have an account?{" "}
-        <Link href="/auth/signin" as={NextLink} className="max-sm:text-sm">
-          Sign In
-        </Link>
-      </span>
+      <p className="mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-zinc-800 pt-5 text-sm text-zinc-400">
+        Already have an account?
+        <NextLink href="/auth/signin" className="rounded-sm font-semibold text-brand hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+          Sign in
+        </NextLink>
+      </p>
     </>
   );
 }

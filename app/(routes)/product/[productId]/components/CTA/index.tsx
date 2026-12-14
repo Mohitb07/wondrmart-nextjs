@@ -106,7 +106,7 @@ const CTA: React.FC<CTAProps> = ({ productId, price, cartId }) => {
             size="sm"
             color="primary"
             variant="faded"
-            aria-label="increase quantity"
+            aria-label="Decrease quantity"
             style={{
               fontSize: "1.2rem",
             }}

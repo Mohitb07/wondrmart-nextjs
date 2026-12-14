@@ -1,4 +1,5 @@
 import { noindexRobots } from "@/lib/seo";
+import WishlistManager from "./WishlistManager";
 
 export const metadata = {
   title: "Your Wishlist",
@@ -6,10 +7,6 @@ export const metadata = {
   robots: noindexRobots,
 };
 
-export default async function WishlistPage() {
-  return (
-    <div className="py-12">
-      <h1 className="text-3xl font-bold text-center">Coming Soon...</h1>
-    </div>
-  );
+export default function WishlistPage() {
+  return <WishlistManager />;
 }

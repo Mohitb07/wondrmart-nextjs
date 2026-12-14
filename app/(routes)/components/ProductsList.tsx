@@ -3,6 +3,7 @@
 import useGetCart from "@/hooks/useGetCart";
 import useGetProducts from "@/hooks/useGetProducts";
 import useGetProductsCount from "@/hooks/useGetProductsCount";
+import { useWishlistStatus } from "@/hooks/useWishlist";
 import NotFoundSVG from "@/public/not-found.svg";
 import { CartItem } from "@/types";
 import { Pagination, Skeleton, Spinner } from "@nextui-org/react";
@@ -48,12 +49,15 @@ export default function ProductsList({
 
   const { data: cart, isInitialLoading: isCartLoading } = useGetCart();
 
-  if (isProductsError) throw productsError;
-
   const displayedProducts =
     typeof maxItems === "number" && products
       ? products.slice(0, maxItems)
       : products;
+  const { data: wishlistStatus } = useWishlistStatus(
+    displayedProducts?.map((product) => product.product_id) ?? []
+  );
+
+  if (isProductsError) throw productsError;
 
   const cartItems = mapCartItems(cart?.cart_items || []);
   const totalPages = calculateTotalPages(productsCount?.count || 0);
@@ -89,6 +93,7 @@ export default function ProductsList({
               productId={product.product_id}
               cartQty={cartItems[product.product_id] || "0"}
               cartId={cart?.cart_id}
+              wishlistSaved={!!wishlistStatus?.[product.product_id]?.length}
             />
           ))}
       </div>

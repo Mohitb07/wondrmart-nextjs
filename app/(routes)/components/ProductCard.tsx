@@ -14,6 +14,7 @@ import { Button, ButtonGroup, Skeleton } from "@nextui-org/react";
 import useAddToCart from "@/hooks/useAddToCart";
 import useUpdateQuantity from "@/hooks/useUpdateQty";
 import toast from "react-hot-toast";
+import { WishlistButton } from "@/common/WishlistButton";
 
 type ProductProps = {
   id: string;
@@ -25,6 +26,7 @@ type ProductProps = {
   cartId?: string;
   productId: string;
   isLoading: boolean;
+  wishlistSaved?: boolean;
 };
 
 const ProductCard = ({
@@ -37,6 +39,7 @@ const ProductCard = ({
   isInCartLoading,
   isLoading,
   cartId,
+  wishlistSaved,
 }: ProductProps) => {
   const { mutate, isLoading: isAdding } = useAddToCart();
   const { mutate: updateQuantity } = useUpdateQuantity();
@@ -97,15 +100,21 @@ const ProductCard = ({
         // className="max-h-[25rem] max-w-[13rem] md:w-[13rem] rounded-md border border-slate-700 overflow-hidden flex flex-col max-sm:pb-2"
         // className="card max-h-[25rem] max-w-[13rem] md:w-[13rem] rounded-md border border-slate-700 overflow-hidden flex flex-col max-sm:pb-2"
       >
-        <Link href={`/product/${id}`}>
-          <div className="overflow-hidden min-w-[5rem] h-[12rem] flex justify-center items-center bg-white">
-            <AdvancedImage
-              cldImg={productImage}
-              alt={name}
-              // plugins={[placeholder({ mode: "blur" })]}
+        <div className="relative">
+          <Link href={`/product/${id}`}>
+            <div className="overflow-hidden min-w-[5rem] h-[12rem] flex justify-center items-center bg-white">
+              <AdvancedImage cldImg={productImage} alt={name} />
+            </div>
+          </Link>
+          {wishlistSaved !== undefined && (
+            <WishlistButton
+              productId={productId}
+              productName={name}
+              saved={wishlistSaved}
+              className="absolute right-2 top-2"
             />
-          </div>
-        </Link>
+          )}
+        </div>
         <div className="px-2 py-1 md:p-3 flex-1 flex flex-col justify-between">
           <Link href={`/product/${id}`}>
             <div>
@@ -134,7 +143,7 @@ const ProductCard = ({
                       size="sm"
                       color="primary"
                       variant="faded"
-                      aria-label="increase quantity"
+                      aria-label="Decrease quantity"
                       style={{
                         fontSize: "1.2rem",
                       }}

@@ -1,5 +1,7 @@
 "use client";
 
+import { ProductWishlistButton } from "@/common/WishlistButton";
+
 import useGetCart from "@/hooks/useGetCart";
 import { formatPrice } from "@/lib/format";
 import { renderDescriptionToHtml } from "@/lib/markdown";
@@ -96,9 +98,12 @@ const ProductInfo: React.FC<ProductInfoProps> = ({
           </span>
         </div>
 
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">
-          {productName}
-        </h1>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="min-w-0 break-words text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">
+            {productName}
+          </h1>
+          <ProductWishlistButton key={productId} productId={productId} productName={productName} />
+        </div>
       </div>
 
       <Divider className="bg-zinc-800/90" />

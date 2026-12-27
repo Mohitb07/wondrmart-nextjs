@@ -35,7 +35,6 @@ const registerValidationSchema = yup.object({
     .string()
     .required("Please confirm your password")
     .oneOf([yup.ref("password")], "Passwords do not match"),
-  role: yup.string().required("Role is required"),
 });
 
 interface AdminRegisterFormProps {
@@ -66,7 +65,6 @@ export default function AdminRegisterForm({
       email: "",
       password: "",
       confirmPassword: "",
-      role: "ADMIN",
     },
     validationSchema: registerValidationSchema,
     onSubmit: async (values, { setSubmitting }) => {
@@ -77,8 +75,7 @@ export default function AdminRegisterForm({
         await register(
           values.username.trim(),
           values.email.trim(),
-          values.password,
-          values.role
+          values.password
         );
         setRegisteredEmail(values.email.trim());
       } catch (err: any) {
@@ -164,7 +161,7 @@ export default function AdminRegisterForm({
               <span className="font-semibold text-emerald-200">
                 {registeredEmail}
               </span>
-              . Please check your inbox and click the link to activate your administrator account.
+              . Verify your email, then wait for a SUPERADMIN to approve your request.
             </p>
           </div>
         </div>
@@ -420,33 +417,12 @@ export default function AdminRegisterForm({
           )}
         </div>
 
-        {/* Role Select */}
-        <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider mb-1 opacity-70">
-            Admin Role <span className="text-brand-light ml-0.5">*</span>
-          </label>
-          <select
-            name="role"
-            value={formik.values.role}
-            onChange={handleFieldChange}
-            onBlur={formik.handleBlur}
-            className={`w-full px-3 py-2 rounded-lg border text-xs focus:outline-none focus:ring-1 focus:ring-brand-light transition-colors ${
-              isDark
-                ? "bg-neutral-800 border-neutral-700 text-neutral-100"
-                : "bg-neutral-50 border-neutral-300 text-neutral-900"
-            }`}
-          >
-            <option value="ADMIN">ADMIN</option>
-            <option value="SUPERADMIN">SUPERADMIN</option>
-          </select>
-        </div>
-
         <button
           type="submit"
           disabled={formik.isSubmitting}
           className="w-full py-2.5 mt-2 rounded-lg font-bold text-xs bg-brand-light hover:bg-brand-light-hover text-black transition-colors disabled:opacity-50"
         >
-          {formik.isSubmitting ? "Creating Account..." : "Create Admin Account"}
+          {formik.isSubmitting ? "Submitting..." : "Request admin access"}
         </button>
       </form>
     </div>

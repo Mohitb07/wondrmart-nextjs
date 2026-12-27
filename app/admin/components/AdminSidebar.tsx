@@ -22,6 +22,7 @@ export default function AdminSidebar() {
     { label: "Categories", href: "/admin/categories", icon: FiGrid },
     { label: "Products", href: "/admin/products", icon: FiBox },
     { label: "Customers", href: "/admin/users", icon: FiUsers },
+    ...(admin?.role === "SUPERADMIN" ? [{ label: "Admin approvals", href: "/admin/approvals", icon: FiShield }] : []),
   ];
 
   const isDark = theme === "dark";

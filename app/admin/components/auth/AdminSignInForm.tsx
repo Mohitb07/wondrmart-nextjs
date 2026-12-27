@@ -64,7 +64,6 @@ export default function AdminSignInForm() {
           err?.response?.data?.message ||
           "Invalid email or password";
         const isForbidden =
-          err?.response?.status === 403 ||
           errMsg.toLowerCase().includes("verify your email");
 
         if (isForbidden) {

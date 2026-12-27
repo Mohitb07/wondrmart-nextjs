@@ -10,6 +10,8 @@ import {
   UpdateProductPayload,
   AdminCustomersResponse,
   AdminCustomerDetail,
+  AdminApplicant,
+  AdminApprovalStatus,
 } from "@/types/admin";
 
 export const ADMIN_TOKEN_COOKIE_NAME = "adminAccessToken";
@@ -72,16 +74,23 @@ export async function adminLoginApi(
 export async function adminRegisterApi(
   username: string,
   email: string,
-  password: string,
-  role?: string
+  password: string
 ): Promise<AdminRegisterResponse> {
   const res = await adminAxios.post<AdminRegisterResponse>("/auth/register", {
     username,
     email,
     password,
-    role,
   });
   return res.data;
+}
+
+export async function getAdminApplicants(page: number, status?: AdminApprovalStatus) {
+  const res = await adminAxios.get<{ admins: AdminApplicant[]; total: number; page: number; limit: number }>("/approvals", { params: { page, status } });
+  return res.data;
+}
+
+export async function reviewAdminApplicant(id: string, status: Exclude<AdminApprovalStatus, "PENDING">) {
+  await adminAxios.patch(`/approvals/${encodeURIComponent(id)}`, { status });
 }
 
 export async function adminVerifyEmailApi(

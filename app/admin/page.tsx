@@ -1,4 +1,5 @@
 "use client";
+import PaymentReviews from "./components/PaymentReviews";
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -67,6 +68,7 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       {/* Welcome Header Card */}
+      <PaymentReviews superadmin={admin.role === "SUPERADMIN"} />
       <div
         className={`p-6 rounded-xl border transition-colors ${
           isDark

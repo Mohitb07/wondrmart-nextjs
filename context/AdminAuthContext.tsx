@@ -13,6 +13,7 @@ import {
   adminLoginApi,
   adminRegisterApi,
   getAdminProfileApi,
+  adminAxios,
 } from "@/api/adminApi";
 import { AdminUser, AdminRegisterResponse } from "@/types/admin";
 
@@ -27,8 +28,7 @@ interface AdminAuthContextValue {
   register: (
     username: string,
     email: string,
-    password: string,
-    role?: string
+    password: string
   ) => Promise<AdminRegisterResponse>;
   logout: () => void;
 }
@@ -41,6 +41,19 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const [admin, setAdmin] = useState<AdminUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [theme, setTheme] = useState<ThemeMode>("dark");
+  useEffect(() => {
+    const interceptor = adminAxios.interceptors.response.use(
+      response => response,
+      error => {
+        if (error.response?.status === 401 && !error.config?.url?.startsWith("/auth/login")) {
+          setAdminToken(null);
+          setAdmin(null);
+        }
+        return Promise.reject(error);
+      }
+    );
+    return () => adminAxios.interceptors.response.eject(interceptor);
+  }, []);
 
   useEffect(() => {
     // Check saved theme preference
@@ -94,8 +107,8 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const register = useCallback(
-    async (username: string, email: string, password: string, role?: string) => {
-      const res = await adminRegisterApi(username, email, password, role);
+    async (username: string, email: string, password: string) => {
+      const res = await adminRegisterApi(username, email, password);
       return res;
     },
     []

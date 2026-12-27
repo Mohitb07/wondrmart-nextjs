@@ -1,4 +1,5 @@
 export type AdminRole = "ADMIN" | "SUPERADMIN";
+export type AdminApprovalStatus = "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
 
 export interface AdminUser {
   id: string;
@@ -6,9 +7,21 @@ export interface AdminUser {
   username: string;
   email: string;
   role: AdminRole;
+  approval_status: AdminApprovalStatus;
   isVerified?: boolean;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface AdminApplicant {
+  admin_id: string;
+  username: string;
+  email: string;
+  role: AdminRole;
+  isVerified: boolean;
+  approval_status: AdminApprovalStatus;
+  createdAt: string;
+  reviewed_at?: string | null;
 }
 
 export interface AdminAuthResponse {

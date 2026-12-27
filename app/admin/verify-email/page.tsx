@@ -161,7 +161,7 @@ function AdminVerifyEmailContent() {
                   Email Verified Successfully!
                 </p>
                 <p className="mt-1 text-emerald-400/90 leading-relaxed">
-                  Your administrator account is now activated. You can sign in to access the WONDRMART admin workspace.
+                  Your email is verified. You can sign in once a SUPERADMIN approves your request.
                 </p>
               </div>
             </div>

@@ -7,7 +7,7 @@ import usePayment from "@/hooks/usePayment";
 import { useAuth } from "@/context/AuthContext";
 import useUpdateQuantity from "@/hooks/useUpdateQty";
 import { Address, PaymentMethod } from "@/types";
-import { calculateCartPrice, formatPrice } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
 import {
   Button,
   Card,
@@ -42,13 +42,14 @@ import {
 } from "react-icons/fi";
 import { HiOutlineBanknotes, HiOutlineCreditCard } from "react-icons/hi2";
 import { FaChevronDown } from "react-icons/fa6";
+import PendingPayment from "../../cart/components/PendingPayment";
 import CartItem from "../../cart/components/CartItem";
 import toast from "react-hot-toast";
-import { useQueryClient } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
+import { getCheckoutKey, clearCheckoutKey } from "@/lib/checkoutKey";
 
 export default function Checkout() {
   const router = useRouter();
-  const queryClient = useQueryClient();
   const { user, loading: isUserLoading } = useAuth();
   const safeUser = user;
   const {
@@ -56,6 +57,7 @@ export default function Checkout() {
     isInitialLoading: isCartLoading,
     isError: isCartError,
     error,
+    refetch: refetchCart,
   } = useGetCart();
   const {
     paymentStatus,
@@ -65,16 +67,31 @@ export default function Checkout() {
     handlePaymentMethod,
     handleCashPayment,
   } = usePayment();
-  const { mutate: updateQuantityHandler } = useUpdateQuantity();
-  const { mutate: removeCartItemHandler } = useRemoveCartItem();
+  const { mutate: updateQuantityHandler, isLoading: isUpdating } = useUpdateQuantity();
+  const { mutate: removeCartItemHandler, isLoading: isRemoving } = useRemoveCartItem();
   const {
     data: addresses,
     isLoading: isAddressesLoading,
     isError: isAddressesError,
   } = useGetAddresses();
   const [selectedAddress, setSelectedAddress] = useState<Address>();
+  const [redirectingToPayU, setRedirectingToPayU] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [canScrollDown, setCanScrollDown] = useState(false);
+  const submitting = useRef(false);
+
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      setRedirectingToPayU(false);
+      submitting.current = false;
+      handlePaymentStatus("idle");
+      void refetchCart();
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, [handlePaymentStatus, refetchCart]);
+
 
   const userCart = useMemo(() => cart?.cart_items || [], [cart?.cart_items]);
 
@@ -100,7 +117,7 @@ export default function Checkout() {
     return () => {
       resizeObserver.disconnect();
     };
-  }, [userCart, checkScroll]);
+  }, [userCart, checkScroll, paymentStatus, paymentMethod]);
 
   const handleScrollDown = () => {
     if (scrollContainerRef.current) {
@@ -112,7 +129,31 @@ export default function Checkout() {
   };
 
   if (!isUserLoading && !user) {
-    redirect("/login");
+    redirect("/auth/signin");
+  }
+
+  if (redirectingToPayU) {
+    return (
+      <div role="status" className="flex flex-col items-center justify-center min-h-[450px] gap-4">
+        <Spinner size="lg" color="primary" />
+        <p className="text-sm text-neutral-400 font-medium">
+          Redirecting to PayU...
+        </p>
+      </div>
+    );
+  }
+
+  if (cart?.pending_payment) return <PendingPayment payment={cart.pending_payment} />;
+
+  if (paymentMethod === "cash" && paymentStatus === "loading") {
+    return (
+      <div role="status" className="flex flex-col items-center justify-center min-h-[450px] gap-4">
+        <Spinner size="lg" color="primary" />
+        <p className="text-sm text-neutral-400 font-medium">
+          Placing your order...
+        </p>
+      </div>
+    );
   }
 
   if (isCartLoading || isAddressesLoading || isUserLoading) {
@@ -130,11 +171,8 @@ export default function Checkout() {
     throw error;
   }
 
-  const totalItemsCount = userCart.reduce(
-    (acc, item) => acc + Number(item.quantity || 1),
-    0
-  );
-  const totalCartSum = calculateCartPrice(userCart);
+  const totalItemsCount = cart?.total_quantity ?? 0;
+  const totalCartSum = Number(cart?.subtotal ?? 0);
   const formattedPrice = formatPrice(totalCartSum);
 
   const currentAddress =
@@ -147,71 +185,85 @@ export default function Checkout() {
       (address) => address.address_id !== currentAddress?.address_id
     ) || [];
 
-  const handleCashTransaction = async () => {
-    if (paymentMethod !== "cash") {
-      console.error("Invalid payment method");
-      return;
-    }
-    if (!currentAddress) {
-      toast.error("Please select or add a delivery address");
-      return;
-    }
-    if (!cart?.cart_items || cart.cart_items.length === 0) {
-      toast.error("Your cart is empty");
-      return;
-    }
-
-    try {
-      handlePaymentStatus("loading");
-      const params = {
-        cart_id: cart.cart_id,
-        address_id: currentAddress.address_id,
-        payment_method: paymentMethod,
-      };
-      const res = await handleCashPayment(params);
-      queryClient.invalidateQueries({ queryKey: ["cartCount"] });
-      queryClient.invalidateQueries({ queryKey: ["cartItems"] });
-      router.push(`/${res.sendTo}`);
-    } catch (error) {
-      console.log("Something went wrong", error);
-      handlePaymentStatus("error");
-      toast.error("Failed to place order. Please try again.");
-    }
-  };
-
   const handlePlaceOrder = async () => {
+    if (submitting.current) return;
     if (!currentAddress) {
       toast.error("Please select or add a delivery address");
       return;
     }
-    if (!cart?.cart_items || cart.cart_items.length === 0) {
+    if (!cart?.cart_items.length) {
       toast.error("Your cart is empty");
       return;
     }
-    if (paymentMethod === "cash") {
-      handleCashTransaction();
-      return;
-    }
+
+    submitting.current = true;
+    handlePaymentStatus("loading");
     try {
-      handlePaymentStatus("loading");
       const params = {
         cart_id: cart.cart_id,
+        cart_version: cart.version,
+        checkout_key: getCheckoutKey(cart.customer_id, cart.cart_id, cart.version, currentAddress.address_id, paymentMethod),
         address_id: currentAddress.address_id,
-        shipping_name: currentAddress.full_name,
-        shipping_phone: currentAddress.phone,
-        shipping_email: safeUser?.email ?? "",
         payment_method: paymentMethod,
       };
-      const res = await handlePayment(params);
-      window.location.href = res.redirectUrl;
+      const res = paymentMethod === "cash"
+        ? await handleCashPayment(params)
+        : await handlePayment({
+            ...params,
+            shipping_name: currentAddress.full_name,
+            shipping_phone: currentAddress.phone,
+            shipping_email: safeUser?.email ?? "",
+          });
+
+      if (res.status === "cancelled") {
+        clearCheckoutKey(cart.customer_id, cart.cart_id, cart.version, currentAddress.address_id, paymentMethod);
+        await refetchCart();
+        submitting.current = false;
+        handlePaymentStatus("error");
+        toast.error("The previous payment failed. You can try again.");
+        return;
+      }
+      if (paymentMethod === "card" && res.payu) {
+        setRedirectingToPayU(true);
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = res.payu.url;
+        for (const [name, value] of Object.entries(res.payu.fields)) {
+          const field = document.createElement("input");
+          field.type = "hidden";
+          field.name = name;
+          field.value = String(value);
+          form.appendChild(field);
+        }
+        document.body.appendChild(form);
+        form.submit();
+        return;
+      }
+      if (paymentMethod === "card" || res.paymentMethod === "card") {
+        // Like a PayU return, start with a fresh cart on the order page.
+        window.location.assign(`/${res.sendTo}`);
+      } else {
+        router.push(`/${res.sendTo}`);
+      }
     } catch (error) {
-      console.log("Something went wrong", error);
+      submitting.current = false;
       handlePaymentStatus("error");
-      toast.error("Failed to initiate payment. Please try again.");
+      if (isAxiosError(error) && error.response?.status === 409) {
+        const conflict = error.response.data;
+        await refetchCart();
+        if (conflict?.code !== "PAYMENT_PENDING") {
+          toast.error(conflict?.errors?.[0]?.message || "Your cart has changed. Review your items and try again.");
+        }
+      } else {
+        void refetchCart();
+        toast.error("Checkout could not be confirmed. Retry to check your order.");
+      }
     }
   };
 
-  const onSelectionChange = (item: Address) => setSelectedAddress(item);
+  const onSelectionChange = (item: Address) => {
+    setSelectedAddress(item);
+  };
 
   const onPaymentMethodChange = (method: string) => {
     if (method === "cash" || method === "card") {
@@ -411,6 +463,7 @@ export default function Checkout() {
 
             <CardBody className="p-5">
               <RadioGroup
+                isDisabled={paymentStatus === "loading"}
                 value={paymentMethod}
                 onValueChange={onPaymentMethodChange}
                 classNames={{
@@ -428,7 +481,7 @@ export default function Checkout() {
                 <PaymentOptionRadio
                   value="card"
                   title="Credit / Debit Card"
-                  description="Fast & secure online checkout via Stripe"
+                  description="Secure online checkout via PayU"
                   icon={
                     <HiOutlineCreditCard className="w-6 h-6 text-sky-400" />
                   }
@@ -467,6 +520,7 @@ export default function Checkout() {
               >
                 {userCart.map((item) => (
                   <CartItem
+                    isDisabled={isUpdating || isRemoving || paymentStatus === "loading"}
                     onUpdateQuantity={updateQuantityHandler}
                     onRemoveCartItem={removeCartItemHandler}
                     key={item.cart_item_id}
@@ -535,6 +589,7 @@ export default function Checkout() {
                 className="w-full font-bold text-base py-6 shadow-lg shadow-primary/20 hover:opacity-95 transition-all"
                 onClick={handlePlaceOrder}
                 isLoading={paymentStatus === "loading"}
+                isDisabled={isUpdating || isRemoving || paymentStatus === "loading"}
                 startContent={
                   paymentStatus !== "loading" && <FiLock className="w-4 h-4" />
                 }

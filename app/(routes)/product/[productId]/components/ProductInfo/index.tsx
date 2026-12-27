@@ -2,7 +2,6 @@
 
 import { ProductWishlistButton } from "@/common/WishlistButton";
 
-import useGetCart from "@/hooks/useGetCart";
 import { formatPrice } from "@/lib/format";
 import { renderDescriptionToHtml } from "@/lib/markdown";
 import { Divider } from "@nextui-org/react";
@@ -65,15 +64,6 @@ const ProductInfo: React.FC<ProductInfoProps> = ({
 }) => {
   const formattedDescription = renderDescriptionToHtml(description);
   const formattedPrice = formatPrice(Number(price));
-  const { data: cart, isError: isCartError } = useGetCart();
-
-  const userCart = cart?.cart_items || [];
-  const cartItemsIds: Record<string, string> = {};
-  if (!isCartError && !!cart) {
-    userCart.forEach((item) => {
-      cartItemsIds[item.product_id] = item.quantity.toString();
-    });
-  }
 
   const listedDate = createdAt
     ? new Date(createdAt).toLocaleDateString("en-IN", {
@@ -124,12 +114,7 @@ const ProductInfo: React.FC<ProductInfoProps> = ({
       </div>
 
       {/* Primary Action Buttons (Add to Cart / Buy Now / Qty Stepper) */}
-      <CardCTA
-        cartQty={cartItemsIds[productId] || "0"}
-        productId={productId}
-        price={price}
-        cartId={cart?.cart_id}
-      />
+      <CardCTA productId={productId} price={price} />
 
       {/* Accordion Sections */}
       <div className="pt-2">

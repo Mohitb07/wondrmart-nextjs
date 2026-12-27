@@ -113,12 +113,15 @@ const CartItem: React.FC<CartItemProps> = ({
                   {title.length > 150 ? title.slice(0, 20) + "..." : title}
                 </h1>
               </Link>
-              <span
+              <button
+                type="button"
+                disabled={isDisabled}
+                aria-label={`Remove ${title} from cart`}
                 onClick={onRemoveCartItemHandler}
-                className="cursor-pointer"
+                className="cursor-pointer disabled:opacity-50"
               >
                 <MdDeleteOutline className="text-2xl text-slate-500" />
-              </span>
+              </button>
             </div>
             <div className="flex items-center justify-between flex-row-reverse flex-nowrap md:flex-row">
               <span className="text-base md:text-lg">{formattedPrice}</span>
@@ -129,6 +132,7 @@ const CartItem: React.FC<CartItemProps> = ({
                   size="sm"
                   isIconOnly
                   aria-label="decrease quantity"
+                  isDisabled={isDisabled}
                   style={{
                     fontSize: "1.2rem",
                   }}
@@ -143,6 +147,7 @@ const CartItem: React.FC<CartItemProps> = ({
                   color="primary"
                   variant="faded"
                   aria-label="increase quantity"
+                  isDisabled={isDisabled}
                   style={{
                     fontSize: "1.2rem",
                   }}

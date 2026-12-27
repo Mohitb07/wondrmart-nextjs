@@ -86,7 +86,7 @@ export default function ProductsList({
               key={product.product_id}
               id={product.product_id}
               image_url={product.image_url}
-              isInCartLoading={isCartLoading}
+              isInCartLoading={isCartLoading || !!cart?.pending_payment}
               isLoading={false}
               name={product.name}
               price={product.price}

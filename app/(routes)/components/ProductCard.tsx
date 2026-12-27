@@ -42,7 +42,7 @@ const ProductCard = ({
   wishlistSaved,
 }: ProductProps) => {
   const { mutate, isLoading: isAdding } = useAddToCart();
-  const { mutate: updateQuantity } = useUpdateQuantity();
+  const { mutate: updateQuantity, isLoading: isUpdating } = useUpdateQuantity();
   const formattedPrice = formatPrice(Number(price));
   const formattedCartQty = Number(cartQty);
 
@@ -144,6 +144,7 @@ const ProductCard = ({
                       color="primary"
                       variant="faded"
                       aria-label="Decrease quantity"
+                      isDisabled={isUpdating || isInCartLoading}
                       style={{
                         fontSize: "1.2rem",
                       }}
@@ -158,6 +159,7 @@ const ProductCard = ({
                       color="primary"
                       variant="faded"
                       aria-label="increase quantity"
+                      isDisabled={isUpdating || isInCartLoading}
                       style={{
                         fontSize: "1.2rem",
                       }}
@@ -175,7 +177,7 @@ const ProductCard = ({
                       color="primary"
                       variant="faded"
                       isLoading={isAdding}
-                      isDisabled={isAdding}
+                      isDisabled={isAdding || isInCartLoading}
                     >
                       Add
                     </Button>

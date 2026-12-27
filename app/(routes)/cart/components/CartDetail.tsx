@@ -4,7 +4,6 @@ import { useAuth } from "@/context/AuthContext";
 import useRemoveCartItem from "@/hooks/useDeleteCartItem";
 import useGetCart from "@/hooks/useGetCart";
 import useUpdateQuantity from "@/hooks/useUpdateQty";
-import { calculateCartPrice } from "@/lib/format";
 import NotFoundSVG from "@/public/not-found.svg";
 import { Button, Spinner } from "@nextui-org/react";
 import Image from "next/image";
@@ -12,6 +11,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import CartItem from "./CartItem";
+import PendingPayment from "./PendingPayment";
 import CouponInput from "./Coupon";
 import OrderSummary from "./Summary";
 
@@ -24,8 +24,8 @@ const CartDetail = () => {
     isError,
     error,
   } = useGetCart();
-  const { mutate: updateQuantityHandler } = useUpdateQuantity();
-  const { mutate: removeCartItemHandler } = useRemoveCartItem();
+  const { mutate: updateQuantityHandler, isLoading: isUpdating } = useUpdateQuantity();
+  const { mutate: removeCartItemHandler, isLoading: isRemoving } = useRemoveCartItem();
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -47,8 +47,9 @@ const CartDetail = () => {
     throw error;
   }
 
+  if (cart?.pending_payment) return <PendingPayment payment={cart.pending_payment} />;
   const userCart = cart?.cart_items || [];
-  let totalCartSum = calculateCartPrice(userCart).toString();
+  const totalCartSum = cart?.subtotal ?? "0.00";
   return (
     <div className="">
       <h1 className="text-2xl md:ml-0 md:text-3xl font-bold my-2">
@@ -74,6 +75,7 @@ const CartDetail = () => {
             <div className="flex flex-col gap-3">
               {userCart.map((item) => (
                 <CartItem
+                  isDisabled={isUpdating || isRemoving}
                   onUpdateQuantity={updateQuantityHandler}
                   onRemoveCartItem={removeCartItemHandler}
                   key={item.cart_item_id}
@@ -99,12 +101,13 @@ const CartDetail = () => {
               <h2 className="text-xl font-semibold">Price Details</h2>
               <OrderSummary
                 totalAmount={totalCartSum}
-                quantity={userCart.length}
+                quantity={cart?.item_count ?? 0}
               />
             </div>
             <Button
               as={Link}
               href="/checkout"
+              isDisabled={isUpdating || isRemoving}
               color="primary"
               className="mt-3"
               variant="shadow"

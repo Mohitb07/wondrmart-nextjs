@@ -1,18 +1,19 @@
 import { deleteCartItem } from "@/actions/deleteCartItem";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
+import { useApplyCartSnapshot, useCartConflict } from "./useGetCart";
+import toast from "react-hot-toast";
 
 export type RemoveCartItemMutationData = { cartId: string; cartItemId: string };
 
 const useRemoveCartItem = () => {
-  const queryClient = useQueryClient();
+  const applyCartSnapshot = useApplyCartSnapshot();
+  const conflict = useCartConflict();
   return useMutation({
     mutationFn: (data: RemoveCartItemMutationData) =>
       deleteCartItem(data.cartId, data.cartItemId),
-    onSuccess: (data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["cartCount"] });
-      queryClient.invalidateQueries({ queryKey: ["cartItems"] });
-    },
+    onSuccess: applyCartSnapshot,
     onError: (err: any) => {
+      if (conflict(err)) return;
       //   toast({
       //     title: "Try again",
       //     description: "Unable to remove cart item",
@@ -21,6 +22,7 @@ const useRemoveCartItem = () => {
       //     isClosable: true,
       //   });
       console.error(err);
+      toast.error("Unable to remove cart item");
     },
   });
 };

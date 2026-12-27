@@ -3,23 +3,18 @@
 import useAddToCart from "@/hooks/useAddToCart";
 import useUpdateQuantity from "@/hooks/useUpdateQty";
 import useGetCart from "@/hooks/useGetCart";
-import { CartType } from "@/types";
 import { Button } from "@nextui-org/react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import toast from "react-hot-toast";
 import { FiArrowRight, FiMinus, FiPlus, FiShoppingCart } from "react-icons/fi";
 
 type CardCTAProps = {
-  cartQty: string;
   productId: string;
   price: string;
-  cartId?: string;
 };
 
-const CardCTA: React.FC<CardCTAProps> = ({ productId, price, cartId }) => {
-  const queryClient = useQueryClient();
+const CardCTA: React.FC<CardCTAProps> = ({ productId, price }) => {
   const router = useRouter();
   const { data: cart } = useGetCart();
   const { mutateAsync, isLoading: isAdding } = useAddToCart();
@@ -45,7 +40,7 @@ const CardCTA: React.FC<CardCTAProps> = ({ productId, price, cartId }) => {
       product_id: productId,
       unit_amount: price,
       quantity: qty.toString(),
-      cart_id: cartId || cart?.cart_id,
+      cart_id: cart?.cart_id,
     });
   };
 
@@ -63,20 +58,7 @@ const CardCTA: React.FC<CardCTAProps> = ({ productId, price, cartId }) => {
       return;
     }
 
-    const newQty = formattedCartQty + 1;
-    queryClient.setQueryData(["cartItems"], (oldCart: CartType | undefined) => {
-      if (!oldCart) return oldCart;
-      const updatedCart = structuredClone(oldCart);
-      const item = updatedCart.cart_items.find(
-        (i) => i.product_id === productId
-      );
-      if (item) {
-        item.quantity = String(newQty);
-      }
-      return updatedCart;
-    });
-
-    onQuantityChange(newQty);
+    onQuantityChange(formattedCartQty + 1);
   };
 
   const onRemoveQty = () => {
@@ -102,6 +84,7 @@ const CardCTA: React.FC<CardCTAProps> = ({ productId, price, cartId }) => {
     }
   };
 
+  if (cart?.pending_payment) return <a className="text-sm underline" href="/cart">Payment pending · Check status</a>;
   return (
     <div className="space-y-3">
       {formattedCartQty > 0 ? (

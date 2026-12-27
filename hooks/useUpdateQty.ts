@@ -1,55 +1,17 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-
-import { CartType } from "../types";
+import { useMutation } from "@tanstack/react-query";
 import { addQuantity } from "@/actions/updateQty";
+import { useApplyCartSnapshot, useCartConflict } from "./useGetCart";
+import toast from "react-hot-toast";
 
-type CartItemData = CartType | undefined;
-
-const useUpdateQuantity = () => {
-  const queryClient = useQueryClient();
+export default function useUpdateQuantity() {
+  const applyCartSnapshot = useApplyCartSnapshot();
+  const conflict = useCartConflict();
   return useMutation({
-    mutationFn: (data: any) =>
-      addQuantity(data.product_id, data.quantity, data.cart_id),
-    onMutate: async (data: any) => {
-      console.log("data getting", data);
-      await queryClient.cancelQueries({ queryKey: ["cartItems"] });
-      const previousCartItems: CartItemData = queryClient.getQueryData([
-        "cartItems",
-      ]);
-      const clonned = previousCartItems ? structuredClone(previousCartItems) : null;
-      console.log("clonned", clonned);
-      if (clonned) {
-        for (let i = 0; i < clonned.cart_items.length; i++) {
-          if (clonned.cart_items[i].product_id === data.product_id) {
-            clonned.cart_items[i].quantity = data.quantity;
-            clonned.cart_items[i].total_amount = (
-              Number(data.quantity) * Number(data.unit_amount)
-            ).toString();
-          }
-        }
-      }
-      console.log("previousCartItems", previousCartItems);
-      console.log("updated checking", clonned);
-      queryClient.setQueryData(["cartItems"], clonned);
-      return { previousCartItems };
+    mutationFn: (data: { product_id: string; quantity: string; cart_id?: string; unit_amount?: string }) => {
+      if (!data.cart_id) throw new Error("Cart unavailable");
+      return addQuantity(data.product_id, data.quantity, data.cart_id);
     },
-    onSuccess: (data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["cartCount"] });
-      queryClient.invalidateQueries({ queryKey: ["cartItems"] });
-    },
-    onError: (err: any, data, context: any) => {
-      console.log("inside error", context.previousCartItems);
-      queryClient.setQueryData(["cartItems"], context.previousCartItems);
-
-      //   toast({
-      //     title: "Try again",
-      //     description: "Unable to update the quantity",
-      //     status: "error",
-      //     position: "top-right",
-      //     isClosable: true,
-      //   });
-    },
+    onSuccess: applyCartSnapshot,
+    onError: error => { if (!conflict(error)) toast.error("Unable to update cart quantity"); },
   });
-};
-
-export default useUpdateQuantity;
+}

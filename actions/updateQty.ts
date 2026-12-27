@@ -1,4 +1,5 @@
 import { axiosInstance } from "../api";
+import { CartType } from "@/types";
 
 export const addQuantity = async (
   productId: string,
@@ -6,7 +7,7 @@ export const addQuantity = async (
   cartId: string
 ) => {
   try {
-    const res = await axiosInstance.patch("/carts", {
+    const res = await axiosInstance.patch<CartType>("/carts", {
       product_id: productId,
       quantity,
       cart_id: cartId,

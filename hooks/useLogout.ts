@@ -7,7 +7,7 @@ export const useLogOut = () => {
     Cookies.remove("accessToken");
     Cookies.remove("refresh_token");
     queryClient.removeQueries({ queryKey: ["user"], exact: true });
-    queryClient.removeQueries({ queryKey: ["cartItems"], exact: true });
+    queryClient.removeQueries({ queryKey: ["cartItems"] });
     window.location.href = "/";
   };
 

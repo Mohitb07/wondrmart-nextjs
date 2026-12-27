@@ -14,10 +14,17 @@ import {
 import { CartSync } from "./CartSync";
 import { OrderNumberBox } from "./OrderNumberBox";
 import { OrderSummaryCard } from "./OrderSummaryCard";
-import { Order } from "@/types";
+import { Order, PaymentMethod } from "@/types";
 
 type OrderVerificationPageProps = {
   params: { orderId: string };
+};
+
+type VerifiedOrder = Order & {
+  payment_method: PaymentMethod;
+  payment_reference_available?: boolean;
+  under_review?: boolean;
+  customer?: { email?: string; username?: string };
 };
 
 export default async function OrderVerificationPage({
@@ -25,13 +32,10 @@ export default async function OrderVerificationPage({
 }: OrderVerificationPageProps) {
   const { orderId } = params;
 
-  let order: (Order & { customer?: { email?: string; username?: string } }) | null =
-    null;
+  let order: VerifiedOrder | null = null;
 
   try {
-    const result = await serverFetchWithRefresh<
-      Order & { customer?: { email?: string; username?: string } }
-    >(`/verify_order/${orderId}`);
+    const result = await serverFetchWithRefresh<VerifiedOrder>(`/verify_order/${orderId}`);
     order = result.data;
   } catch (error: any) {
     // If the order does not exist (404) or the user is unauthorized (401/403), show 404 Not Found
@@ -42,7 +46,7 @@ export default async function OrderVerificationPage({
     return notFound();
   }
 
-  const isSuccess = order.status === "processing";
+  const isSuccess = ["processing", "shipped", "delivered"].includes(order.status);
   const recipientEmail = order.customer?.email || "";
   const address = order.address;
   const customerName =
@@ -53,8 +57,7 @@ export default async function OrderVerificationPage({
 
   return (
     <div className="w-full max-w-lg mx-auto py-6 sm:py-8 text-center">
-      {/* Background Cart Query Cache Invalidation when order succeeds */}
-      {isSuccess && <CartSync />}
+      {(order.status !== "pending" || order.payment_method !== "card") && <CartSync key={orderId} />}
 
       {isSuccess ? (
         /* ================= SUCCESS STATE (MATCHING DESIGN) ================= */
@@ -169,6 +172,25 @@ export default async function OrderVerificationPage({
               <span>Continue Shopping</span>
             </Link>
           </div>
+        </div>
+      ) : order.status === "pending" ? (
+        <div className="space-y-5">
+          <HiOutlineArrowPath className="mx-auto h-12 w-12 text-amber-400" />
+          <h1 className="text-2xl font-bold">{order.under_review ? "Payment under review" : "Payment pending"}</h1>
+          <p className="text-sm text-default-500">
+            {order.under_review
+              ? "Our team is verifying this payment. Your cart will unlock when the payment is resolved."
+              : order.payment_reference_available === false
+              ? "This earlier online order has no saved payment reference. Contact support with the order number to verify its payment before placing another order."
+              : "Your cart is locked until PayU confirms success or failure. Please don’t pay again."}
+          </p>
+          <div className="flex justify-center"><OrderNumberBox orderId={orderId} /></div>
+          {order.payment_reference_available !== false && (
+            <a href={`/order/${orderId}`} className="inline-block text-brand underline">
+              Check payment status
+            </a>
+          )}
+          <div><Link href="/checkout" className="text-sm text-default-500 underline">Return to checkout</Link></div>
         </div>
       ) : (
         /* ================= FAILURE / CANCELLED STATE ================= */

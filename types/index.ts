@@ -15,19 +15,29 @@ export type CartItem = {
   cart_item_id: string;
   createdAt: string;
   product_id: string;
-  product: Product;
+  product: Pick<Product, "product_id" | "name" | "price" | "image_url">;
   quantity: string;
   total_amount: string;
   updatedAt: string;
 };
 
 export type CartType = {
+  pending_payment?: {
+    order_id: string;
+    amount: string;
+    created_at: string;
+    under_review: boolean;
+  } | null;
   cart_id: string;
   customer_id: string;
   cart_items: CartItem[];
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
   status: "active" | "completed";
+  item_count: number;
+  total_quantity: number;
+  subtotal: string;
+  version: number;
 };
 
 export type OrderItem = {
@@ -130,7 +140,9 @@ export type AddressFormData = {
 export type AddressModes = "create" | "edit";
 
 export interface PaymentParams {
+  checkout_key: string;
   cart_id: string;
+  cart_version: number;
   address_id: string;
   shipping_name: string;
   shipping_phone: string;
@@ -139,7 +151,9 @@ export interface PaymentParams {
 }
 
 export interface CashPaymentParams {
+  checkout_key: string;
   cart_id: string;
+  cart_version: number;
   address_id: string;
   payment_method: PaymentMethod;
 }

@@ -6,9 +6,6 @@ import useAddToCart from "@/hooks/useAddToCart";
 import useUpdateQuantity from "@/hooks/useUpdateQty";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
-import { debounce } from "@/lib/format";
-import { useQueryClient } from "@tanstack/react-query";
-import { CartType } from "@/types";
 import useGetCart from "@/hooks/useGetCart";
 
 type CTAProps = {
@@ -20,10 +17,9 @@ type CTAProps = {
 
 const CTA: React.FC<CTAProps> = ({ productId, price, cartId }) => {
   const router = useRouter();
-  const queryClient = useQueryClient();
-  const { mutate, isLoading: isAdding } = useAddToCart();
+  const { mutate, mutateAsync, isLoading: isAdding } = useAddToCart();
   const [isCartQtyVisible, setIsCartQtyVisible] = React.useState(true);
-  const { mutate: updateQuantity } = useUpdateQuantity();
+  const { mutate: updateQuantity, isLoading: isUpdating } = useUpdateQuantity();
   const { data: cart } = useGetCart();
   const cartQty =
     cart?.cart_items?.find((item) => item.product_id === productId)?.quantity ||
@@ -43,29 +39,14 @@ const CTA: React.FC<CTAProps> = ({ productId, price, cartId }) => {
       product_id: productId,
       unit_amount: price,
       quantity: qty.toString(),
-      cart_id: cartId,
+      cart_id: cartId || cart?.cart_id,
     });
   };
 
   const onAddQty = () => {
     console.log("onAddQty called", formattedCartQty);
     const currentQty = formattedCartQty;
-    const newQty = currentQty + 1;
-    setQuantity(newQty);
-    queryClient.setQueryData(["cartItems"], (oldCart: any) => {
-      if (!oldCart) return oldCart;
-      const updatedCart = { ...oldCart } as CartType;
-      const item = updatedCart.cart_items.find(
-        (item) => item.product_id === productId
-      );
-      if (item) {
-        // NEED TO CHECK THE TYPE OF NEW QUANTITY DEFAULT WAS A NUMBER
-        item.quantity = String(newQty);
-      }
-      return updatedCart;
-    });
-
-    if (currentQty === 4) {
+    if (currentQty >= 4) {
       toast("You can only add up to 4 items", {
         icon: "👏",
         duration: 3000,
@@ -77,8 +58,7 @@ const CTA: React.FC<CTAProps> = ({ productId, price, cartId }) => {
       });
       return;
     }
-    const debounceFunction = debounce(onQuantityChange, 6000);
-    debounceFunction(newQty);
+    onQuantityChange(currentQty + 1);
   };
 
   const onRemoveQty = () => {
@@ -89,14 +69,16 @@ const CTA: React.FC<CTAProps> = ({ productId, price, cartId }) => {
     }
   };
 
-  const onBuyNow = () => {
-    setIsCartQtyVisible(false);
-    mutate({ id: productId });
-    setTimeout(() => {
+  const onBuyNow = async () => {
+    try {
+      if (!formattedCartQty) await mutateAsync({ id: productId });
       router.push("/cart");
-    }, 1000);
+    } catch {
+      // Error handled by the shared mutation.
+    }
   };
 
+  if (cart?.pending_payment) return <a className="text-sm underline" href="/cart">Payment pending · Check status</a>;
   return (
     <div className="gap-3 flex flex-col">
       {formattedCartQty > 0 && isCartQtyVisible ? (
@@ -107,6 +89,7 @@ const CTA: React.FC<CTAProps> = ({ productId, price, cartId }) => {
             color="primary"
             variant="faded"
             aria-label="Decrease quantity"
+            isDisabled={isUpdating}
             style={{
               fontSize: "1.2rem",
             }}
@@ -121,6 +104,7 @@ const CTA: React.FC<CTAProps> = ({ productId, price, cartId }) => {
             color="primary"
             variant="faded"
             aria-label="increase quantity"
+            isDisabled={isUpdating}
             style={{
               fontSize: "1.2rem",
             }}
@@ -143,7 +127,7 @@ const CTA: React.FC<CTAProps> = ({ productId, price, cartId }) => {
           </Button>
         </form>
       )}
-      <Button onClick={onBuyNow} color="primary" variant="bordered" fullWidth>
+      <Button onClick={onBuyNow} isDisabled={isAdding || isUpdating} color="primary" variant="bordered" fullWidth>
         Buy Now
       </Button>
     </div>

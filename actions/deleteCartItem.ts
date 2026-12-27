@@ -1,9 +1,10 @@
 import axios from "axios";
 import { axiosInstance } from "../api";
+import { CartType } from "@/types";
 
 export const deleteCartItem = async (cartId: string, cartItemId: string) => {
   try {
-    const res = await axiosInstance.delete("/carts", {
+    const res = await axiosInstance.delete<CartType>("/carts", {
       data: {
         cart_id: cartId,
         cart_item_id: cartItemId,

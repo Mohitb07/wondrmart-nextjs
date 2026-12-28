@@ -9,6 +9,7 @@ import React from "react";
 import { FiChevronRight } from "react-icons/fi";
 import ImageGallery from "./ImageGallery";
 import ProductInfo from "./ProductInfo";
+import ReviewSummaryCard from "./ReviewSummaryCard";
 import SimilarProducts from "./SimilarProducts";
 
 type ProductDetailProps = {
@@ -87,6 +88,9 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ id }) => {
           />
         </div>
       </div>
+
+      {/* AI-summarized public web reviews (cached in Postgres) */}
+      <ReviewSummaryCard productId={product_id} />
 
       {/* Similar Products powered by stored pgvector embeddings */}
       <SimilarProducts productId={product_id} />

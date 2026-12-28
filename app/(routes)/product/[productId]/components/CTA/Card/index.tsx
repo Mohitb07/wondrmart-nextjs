@@ -125,8 +125,9 @@ const CardCTA: React.FC<CardCTAProps> = ({ productId, price }) => {
           <Button
             onClick={onBuyNow}
             isLoading={isBuyingNow}
+            fullWidth
             size="lg"
-            className="flex-1 rounded-full bg-brand hover:bg-brand-light text-black font-bold text-sm shadow-lg"
+            className="h-12 w-full sm:flex-1 rounded-full bg-brand hover:bg-brand-light text-black font-bold text-sm shadow-lg"
             endContent={<FiArrowRight className="text-base" />}
           >
             Proceed to Cart
@@ -134,7 +135,7 @@ const CardCTA: React.FC<CardCTAProps> = ({ productId, price }) => {
         </div>
       ) : (
         <div className="flex flex-col sm:flex-row items-stretch gap-3">
-          <form onSubmit={handleAddToCart} className="flex-1">
+          <form onSubmit={handleAddToCart} className="w-full sm:flex-1">
             <Button
               type="submit"
               fullWidth
@@ -142,7 +143,7 @@ const CardCTA: React.FC<CardCTAProps> = ({ productId, price }) => {
               isLoading={isAdding}
               isDisabled={isAdding || isBuyingNow}
               variant="bordered"
-              className="rounded-full border-zinc-700 hover:border-white bg-zinc-900/80 text-white font-semibold text-sm transition-colors"
+              className="h-12 rounded-full border-zinc-700 hover:border-white bg-zinc-900/80 text-white font-semibold text-sm transition-colors"
               startContent={
                 !isAdding ? <FiShoppingCart className="text-base" /> : undefined
               }
@@ -153,10 +154,11 @@ const CardCTA: React.FC<CardCTAProps> = ({ productId, price }) => {
 
           <Button
             onClick={onBuyNow}
+            fullWidth
             size="lg"
             isLoading={isBuyingNow}
             isDisabled={isAdding || isBuyingNow}
-            className="flex-1 rounded-full bg-brand hover:bg-brand-light text-black font-bold text-sm shadow-lg transition-colors"
+            className="h-12 w-full sm:flex-1 rounded-full bg-brand hover:bg-brand-light text-black font-bold text-sm shadow-lg transition-colors"
           >
             Buy Now
           </Button>

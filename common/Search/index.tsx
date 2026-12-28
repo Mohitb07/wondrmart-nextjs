@@ -7,6 +7,7 @@ import { HiSparkles } from "react-icons/hi2";
 import { debounce } from "@/lib/format";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SEARCH_FIELD_CUSTOM_PLACEHOLDERS } from "@/constants/search";
+import styles from "./Search.module.css";
 
 interface SearchProps {
   className?: string;
@@ -22,7 +23,6 @@ const Search: React.FC<SearchProps> = ({ className = "" }) => {
     "idle",
   );
   const [search, setSearch] = useState(searchParams.get("q") || "");
-  const [isFocused, setIsFocused] = useState(false);
 
   // Synchronize internal state whenever URL search param changes
   useEffect(() => {
@@ -63,8 +63,6 @@ const Search: React.FC<SearchProps> = ({ className = "" }) => {
           params.delete("page");
           const qs = params.toString();
           router.push(qs ? `/products?${qs}` : "/products", { scroll: false });
-        } else if (pathname === "/" && query.trim().length > 0) {
-          router.push(`/products?q=${encodeURIComponent(query.trim())}`);
         }
       }, 300),
     [pathname, router],
@@ -73,7 +71,7 @@ const Search: React.FC<SearchProps> = ({ className = "" }) => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     setSearch(val);
-    debouncedSearch(val);
+    if (pathname === "/products") debouncedSearch(val);
   };
 
   const handleClear = () => {
@@ -116,26 +114,18 @@ const Search: React.FC<SearchProps> = ({ className = "" }) => {
   return (
     <form
       onSubmit={handleSubmit}
-      className={`w-full flex items-center relative ${className}`}
+      role="search"
+      className={`w-full flex items-center relative ${styles.search} ${className}`}
     >
       <div
-        role="searchbox"
-        tabIndex={0}
-        className={`flex items-center w-full bg-zinc-900/90 backdrop-blur-md rounded-full pl-3.5 pr-1.5 py-1.5 border transition-all duration-200 ${
-          isFocused
-            ? "border-gray-700 ring-2 ring-gray-700/20 bg-zinc-900"
-            : "border-zinc-700/80 hover:border-zinc-600"
-        }`}
+        className={`${styles.field} flex items-center w-full rounded-full pl-3.5 pr-1.5 py-1.5 border`}
       >
-        {/* Left Sparkle / AI Icon matching reference */}
-        {/* <HiSparkles className="text-amber-400 text-lg flex-shrink-0 mr-2 animate-pulse" /> */}
-
         <div className="relative flex-1 flex items-center min-w-0">
           {/* Animated placeholder overlay when input is empty */}
           {!search && (
-            <div className="absolute left-0 pointer-events-none text-zinc-400 text-xs sm:text-sm overflow-hidden h-6 flex items-center select-none truncate">
+            <div aria-hidden="true" className="absolute inset-x-0 pointer-events-none text-zinc-400 text-xs sm:text-sm overflow-hidden h-6 flex items-center select-none">
               <span
-                className={`transform inline-block ${
+                className={`transform inline-block truncate ${
                   animState === "exit"
                     ? "-translate-y-3 opacity-0 transition-all duration-300 ease-in"
                     : animState === "enter-prepare"
@@ -149,12 +139,11 @@ const Search: React.FC<SearchProps> = ({ className = "" }) => {
           )}
 
           <input
-            onFocus={() => setIsFocused(true)}
-            onBlur={() => setIsFocused(false)}
             value={search}
             onChange={handleChange}
             onKeyDown={handleKeyDown}
             type="text"
+            maxLength={200}
             aria-label="Search products"
             className="w-full bg-transparent outline-none text-xs sm:text-sm text-zinc-100 placeholder-transparent"
           />
@@ -172,7 +161,11 @@ const Search: React.FC<SearchProps> = ({ className = "" }) => {
           </button>
         )}
 
-        {/* Circular Action Search Button (matches reference image) */}
+        <span className={styles.badge}>
+          <HiSparkles aria-hidden="true" size={14} />
+          <span>AI<span className={styles.full}>-powered</span> Search</span>
+        </span>
+
         <button
           type="submit"
           aria-label="Search"

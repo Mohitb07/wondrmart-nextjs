@@ -18,6 +18,7 @@ import {
 } from "react-icons/fi";
 
 export const CATALOG_SORT_OPTIONS = [
+  { key: "relevance", label: "Relevance" },
   { key: "newest", label: "Newest" },
   { key: "price", label: "Price: Low to High" },
   { key: "price-desc", label: "Price: High to Low" },

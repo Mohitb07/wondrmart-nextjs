@@ -2,6 +2,11 @@ import { BASE_URL } from "@/api";
 import { Product } from "@/types";
 import axios from "axios";
 
+export type ProductsResponse = {
+  products: Product[];
+  totalCount: number;
+};
+
 export const getAllProducts = async (
   filters: string,
   page: string,
@@ -9,13 +14,14 @@ export const getAllProducts = async (
   categorySlug?: string,
   brandIds: string[] = [],
   limit?: number
-): Promise<Product[]> => {
+): Promise<ProductsResponse> => {
   try {
     const res = await axios.post(BASE_URL + "/products", {
       query: filters,
       ...(categorySlug ? { categorySlug, brandIds } : {}),
       page,
       sortby,
+      includeCount: true,
       ...(typeof limit === "number" ? { limit } : {}),
     });
     return res.data;

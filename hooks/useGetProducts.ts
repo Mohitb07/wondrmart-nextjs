@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 
-import { getAllProducts } from "@/actions/getProducts";
+import { getAllProducts, ProductsResponse } from "@/actions/getProducts";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CustomError, Product } from "../types";
+import { CustomError } from "../types";
 
 const useGetProducts = (
   queryKey: string,
@@ -17,7 +17,7 @@ const useGetProducts = (
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const query = useQuery<Product[], CustomError>({
+  const query = useQuery<ProductsResponse, CustomError>({
     queryKey: ["products", queryKey, page, sortby, categorySlug, brandIds, limit],
     queryFn: () =>
       getAllProducts(queryKey, page, sortby, categorySlug, brandIds, limit),

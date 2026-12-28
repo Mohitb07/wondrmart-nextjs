@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
 export const sortList = [
+  { key: "relevance", label: "Relevance" },
   { key: "newest", label: "Newest" },
   { key: "price", label: "Price: Low To High" },
   { key: "price-desc", label: "Price: High To Low" },

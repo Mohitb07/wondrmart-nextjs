@@ -2,11 +2,11 @@
 
 import useGetCart from "@/hooks/useGetCart";
 import useGetProducts from "@/hooks/useGetProducts";
-import useGetProductsCount from "@/hooks/useGetProductsCount";
 import { useWishlistStatus } from "@/hooks/useWishlist";
 import NotFoundSVG from "@/public/not-found.svg";
 import { CartItem } from "@/types";
-import { Pagination, Skeleton, Spinner } from "@nextui-org/react";
+import { Pagination, Skeleton } from "@nextui-org/react";
+import ProductsLoader from "./ProductsLoader";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import ProductCard from "./ProductCard";
@@ -32,11 +32,11 @@ export default function ProductsList({
   const query = ignoreUrlFilters ? "" : searchParams.get("q") || "";
   const sortby = ignoreUrlFilters
     ? "newest"
-    : searchParams.get("sort") || "newest";
+    : searchParams.get("sort") || (query.trim() ? "relevance" : "newest");
   const page = ignoreUrlFilters ? "1" : searchParams.get("page") || "1";
 
   const {
-    data: products,
+    data,
     isLoading: isProductsLoading,
     isError: isProductsError,
     error: productsError,
@@ -44,8 +44,8 @@ export default function ProductsList({
     onPageChange,
   } = useGetProducts(query, page, sortby, categorySlug, brandIds, maxItems);
 
-  const { data: productsCount, isLoading: isCountLoading } =
-    useGetProductsCount(query, categorySlug, brandIds, showPagination);
+  const products = data?.products;
+  const totalCount = data?.totalCount ?? 0;
 
   const { data: cart, isInitialLoading: isCartLoading } = useGetCart();
 
@@ -60,7 +60,7 @@ export default function ProductsList({
   if (isProductsError) throw productsError;
 
   const cartItems = mapCartItems(cart?.cart_items || []);
-  const totalPages = calculateTotalPages(productsCount?.count || 0);
+  const totalPages = calculateTotalPages(totalCount);
 
   return (
     <div>
@@ -70,9 +70,9 @@ export default function ProductsList({
           <p className="text-sm font-medium text-slate-400 mb-4">
             Showing{" "}
             <span className="font-semibold text-white">
-              {productsCount?.count ?? displayedProducts.length}
+              {totalCount || displayedProducts.length}
             </span>{" "}
-            {(productsCount?.count ?? displayedProducts.length) === 1
+            {(totalCount || displayedProducts.length) === 1
               ? "result"
               : "results"}{" "}
             for &quot;
@@ -98,11 +98,7 @@ export default function ProductsList({
           ))}
       </div>
 
-      {isProductsLoading && (
-        <div className="flex justify-center items-center h-[360px]">
-          <Spinner label="Loading..." color="primary" />
-        </div>
-      )}
+      {isProductsLoading && <ProductsLoader />}
       {!displayedProducts?.length && !isProductsLoading && (
         <div className="flex justify-center items-center h-[360px] flex-col">
           <Image
@@ -122,7 +118,7 @@ export default function ProductsList({
       {showPagination && (
         <div className="flex justify-center items-center my-4">
           {!!displayedProducts && displayedProducts.length > 0 && (
-            <Skeleton isLoaded={!isProductsLoading && !isCountLoading}>
+            <Skeleton isLoaded={!isProductsLoading}>
               <Pagination
                 isCompact
                 showControls

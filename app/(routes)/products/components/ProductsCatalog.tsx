@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Container from "@/common/Container";
 import SideDrawer from "@/common/SideDrawer";
 import { useBrands, useCategories } from "@/hooks/useCatalog";
-import useGetProductsCount from "@/hooks/useGetProductsCount";
+import useGetProducts from "@/hooks/useGetProducts";
 import { Button, Select, SelectItem, Skeleton } from "@nextui-org/react";
 import {
   FiChevronRight,
@@ -23,15 +23,18 @@ export default function ProductsCatalog() {
 
   const slug = params.get("category") || "";
   const selectedBrands = params.getAll("brand");
-  const sort = params.get("sort") || "newest";
   const urlQuery = params.get("q") || "";
+  const sort = params.get("sort") || (urlQuery.trim() ? "relevance" : "newest");
+  const page = params.get("page") || "1";
 
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
   const categories = useCategories();
   const brands = useBrands(slug);
-  const productsCount = useGetProductsCount(
+  const productsQuery = useGetProducts(
     urlQuery,
+    page,
+    sort,
     slug || undefined,
     selectedBrands
   );
@@ -105,7 +108,7 @@ export default function ProductsCatalog() {
 
   const activeFilterCount = activeChips.length;
   const hasFilterError = categories.isError || brands.isError;
-  const totalCount = productsCount.data?.count;
+  const totalCount = productsQuery.data?.totalCount;
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 pb-12">

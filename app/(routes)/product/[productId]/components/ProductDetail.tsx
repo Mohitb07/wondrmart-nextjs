@@ -9,6 +9,7 @@ import React from "react";
 import { FiChevronRight } from "react-icons/fi";
 import ImageGallery from "./ImageGallery";
 import ProductInfo from "./ProductInfo";
+import SimilarProducts from "./SimilarProducts";
 
 type ProductDetailProps = {
   id: string;
@@ -86,6 +87,9 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ id }) => {
           />
         </div>
       </div>
+
+      {/* Similar Products powered by stored pgvector embeddings */}
+      <SimilarProducts productId={product_id} />
     </div>
   );
 };

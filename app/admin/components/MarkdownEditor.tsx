@@ -2,7 +2,10 @@
 
 import React, { useState, useRef } from "react";
 import ReactMarkdown from "react-markdown";
-import { convertHtmlToMarkdown } from "@/lib/markdown";
+import {
+  convertHtmlToMarkdown,
+  formatPastedTextToBullets,
+} from "@/lib/markdown";
 import {
   FiBold,
   FiItalic,
@@ -24,6 +27,7 @@ export default function MarkdownEditor({
   isDark = true,
 }: MarkdownEditorProps) {
   const [activeTab, setActiveTab] = useState<"write" | "preview">("write");
+  const [autoBulletOnPaste, setAutoBulletOnPaste] = useState(true);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const insertMarkdown = (prefix: string, suffix: string = "", defaultText: string = "") => {
@@ -53,6 +57,50 @@ export default function MarkdownEditor({
   const handleHeading = () => insertMarkdown("\n### ", "", "Heading");
   const handleBulletList = () => insertMarkdown("\n- ", "", "Bullet point");
 
+  const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    if (!autoBulletOnPaste) return;
+
+    const plainText = e.clipboardData.getData("text/plain");
+    const htmlText = !plainText ? e.clipboardData.getData("text/html") : "";
+    const sourceText = plainText || (htmlText ? convertHtmlToMarkdown(htmlText) : "");
+
+    const formattedBullets = formatPastedTextToBullets(sourceText);
+    if (!formattedBullets) return;
+
+    e.preventDefault();
+
+    const textarea = e.currentTarget;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+
+    let before = value.substring(0, start);
+    const after = value.substring(end);
+
+    // If cursor sits right after an empty "- " or "* " bullet prefix, replace it
+    // instead of producing "- - First item".
+    if (/(^|\n)[-*]\s$/.test(before)) {
+      before = before.replace(/[-*]\s$/, "");
+    }
+
+    const needsLeadingNewline = before.length > 0 && !before.endsWith("\n");
+    const needsTrailingNewline = after.length > 0 && !after.startsWith("\n");
+
+    const inserted = `${needsLeadingNewline ? "\n" : ""}${formattedBullets}${
+      needsTrailingNewline ? "\n" : ""
+    }`;
+    const nextValue = before + inserted + after;
+    const nextCursorPos = before.length + inserted.length;
+
+    onChange(nextValue);
+
+    setTimeout(() => {
+      if (textareaRef.current) {
+        textareaRef.current.focus();
+        textareaRef.current.setSelectionRange(nextCursorPos, nextCursorPos);
+      }
+    }, 0);
+  };
+
   return (
     <div
       className={`rounded-lg border overflow-hidden transition-colors ${
@@ -66,7 +114,7 @@ export default function MarkdownEditor({
         }`}
       >
         {/* Formatting Buttons */}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 flex-wrap">
           <button
             type="button"
             onClick={handleBold}
@@ -106,6 +154,20 @@ export default function MarkdownEditor({
             }`}
           >
             <FiList className="w-3.5 h-3.5" /> Bullet List
+          </button>
+          <button
+            type="button"
+            onClick={() => setAutoBulletOnPaste((prev) => !prev)}
+            title="Automatically format pasted sentences (split by full stop) into bullet points"
+            className={`ml-1 px-2 py-0.5 rounded text-[11px] font-semibold border transition-colors ${
+              autoBulletOnPaste
+                ? "bg-brand-light/15 border-brand-light/40 text-brand-light"
+                : isDark
+                ? "bg-neutral-900 border-neutral-700 text-neutral-400 hover:text-neutral-200"
+                : "bg-white border-neutral-300 text-neutral-500 hover:text-neutral-800"
+            }`}
+          >
+            Auto-bullets on paste: {autoBulletOnPaste ? "ON" : "OFF"}
           </button>
         </div>
 
@@ -151,7 +213,8 @@ export default function MarkdownEditor({
           rows={10}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={`Enter product description in Markdown...
+          onPaste={handlePaste}
+          placeholder={`Enter product description in Markdown (pasting sentences auto-creates bullets)...
 
 Example:
 - UNIBODY DESIGN: Heat-forged aluminium enclosure

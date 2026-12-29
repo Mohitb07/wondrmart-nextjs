@@ -161,10 +161,7 @@ const Search: React.FC<SearchProps> = ({ className = "" }) => {
           </button>
         )}
 
-        <span className={styles.badge}>
-          <HiSparkles aria-hidden="true" size={14} />
-          <span>AI<span className={styles.full}>-powered</span> Search</span>
-        </span>
+        <HiSparkles className={styles.sparkle} size={18} role="img" aria-label="AI-powered search" />
 
         <button
           type="submit"

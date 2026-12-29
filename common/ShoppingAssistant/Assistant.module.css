@@ -1,0 +1,276 @@
+.widget {
+  --lime: #c1f478;
+  --edge: max(12px, env(safe-area-inset-bottom));
+  position: fixed;
+  bottom: var(--edge);
+  right: 12px;
+  z-index: 50;
+}
+
+.widget button:focus-visible,
+.widget a:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+
+.launcher {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  color: white;
+  transition: transform 200ms ease;
+}
+
+.launcher[hidden] { display: none; }
+.launcher:hover { transform: translateY(-3px) scale(1.05); }
+.launcher:active { transform: scale(.96); }
+.widget .launcher:focus-visible { outline-color: var(--brand-light); }
+
+.launcherLabel {
+  position: relative;
+  font-size: 14px;
+  font-weight: 700;
+  text-shadow: 0 1px 4px #102006;
+}
+
+.orb {
+  position: absolute;
+  inset: 2px;
+  overflow: hidden;
+  border-radius: 60% 40% 53% 47% / 45% 49% 51% 55%;
+  background:
+    radial-gradient(ellipse at 55% 57%, #203516 14%, #324f20 36%, transparent 70%),
+    linear-gradient(140deg, #efffd5 7%, var(--brand-light) 30%, var(--brand) 65%, #aee872);
+  box-shadow: inset 2px 1px 3px #fff6, inset -3px -5px 9px rgb(var(--brand-rgb) / 60%),
+    0 5px 15px #0006, 0 0 18px rgb(var(--brand-light-rgb) / 25%);
+  animation: morph 5.5s ease-in-out infinite;
+}
+
+/* Move the reflections independently of the silhouette and the label. */
+.orb::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(ellipse 42% 35% at 26% 13%, #fff 10%, #efffd4bb 38%, transparent 75%),
+    radial-gradient(ellipse 23% 34% at 78% 28%, #eaffbaba, transparent 70%),
+    radial-gradient(ellipse 44% 20% at 63% 89%, rgb(var(--brand-light-rgb) / 55%), transparent 80%);
+  filter: blur(2px);
+  animation: sheen 4s ease-in-out infinite alternate;
+}
+
+@keyframes morph {
+  0%, 100% { border-radius: 60% 40% 53% 47% / 45% 49% 51% 55%; }
+  25% { border-radius: 48% 52% 41% 59% / 40% 56% 44% 60%; transform: rotate(12deg) scale(1.02, .94); }
+  50% { border-radius: 43% 57% 60% 40% / 54% 43% 57% 46%; transform: rotate(-6deg) scale(.96, 1.02); }
+  75% { border-radius: 53% 47% 43% 57% / 58% 55% 45% 42%; transform: rotate(-14deg) scale(1.03, .96); }
+}
+
+@keyframes sheen {
+  from { transform: translate(-4%, 4%) rotate(-12deg); }
+  to { transform: translate(4%, -4%) rotate(18deg); }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: min(416px, calc(100vw - 24px));
+  height: 584px;
+  max-height: calc(100vh - var(--edge) - 12px);
+  max-height: calc(100dvh - var(--edge) - 12px);
+  overflow: hidden;
+  border: 1px solid #ffffff24;
+  border-radius: 24px;
+  background: #101012;
+  box-shadow: 0 20px 70px #0009, 0 4px 16px #0004;
+  transform-origin: bottom right;
+  animation: reveal 180ms ease-out;
+}
+
+.header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #ffffff10;
+  background: #19191c;
+}
+
+.avatar, .control, .send, .jump {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+
+.avatar {
+  position: relative;
+}
+
+.welcomeOrb {
+  position: relative;
+  width: 76px;
+  height: 76px;
+}
+
+.control {
+  color: #c0c0c7;
+  transition: background 160ms;
+}
+
+.control:hover { background: #ffffff10; color: white; }
+.control:disabled { opacity: .4; }
+
+.thread {
+  flex: 1;
+  min-height: 0;
+  padding: 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: #414145 transparent;
+}
+
+.thread > * + * { margin-top: 16px; }
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+  gap: 28px;
+}
+
+.hero {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  color: var(--lime);
+  margin-bottom: 16px;
+}
+
+.hero > :first-child { transform: translateY(-13px); }
+.hero > :last-child { transform: translateY(15px); }
+
+.prompt {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 14px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 500;
+  color: #e4e4e7;
+  background: #1b1b1f;
+  border: 1px solid #ffffff12;
+  border-radius: 13px;
+  transition: background 160ms, border-color 160ms;
+}
+
+.prompt svg { font-size: 17px; color: var(--lime); }
+.prompt svg:last-child { color: #909099; }
+.prompt:hover { background: #242721; border-color: #bef26455; }
+.prompt:hover svg:last-child { color: var(--lime); }
+
+.user {
+  max-width: 85%;
+  overflow-wrap: anywhere;
+  padding: 10px 15px;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--lime);
+  color: #11160b;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.jump {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid rgb(var(--brand-light-rgb) / 35%);
+  background: #242726;
+  color: var(--brand-light);
+  box-shadow: 0 3px 14px #0008;
+}
+
+.jump:hover {
+  background: var(--brand-light);
+  color: #131911;
+}
+
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 7px 7px 15px;
+  background: #1d1d21;
+  border: 1px solid #38383e;
+  border-radius: 18px;
+  transition: border-color 160ms;
+}
+
+.composer:focus-within { border-color: #afe570a6; }
+.send { background: var(--lime); color: #141811; }
+.send:enabled:hover { background: #d5ff99; }
+.send:disabled { background: #36363c; color: #a1a1aa; }
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+}
+
+@media (min-width: 640px) {
+  .widget { right: 24px; --edge: 24px; }
+
+  .expanded {
+    width: min(720px, calc(100vw - 48px));
+    height: min(840px, calc(100vh - 48px));
+    height: min(840px, calc(100dvh - 48px));
+  }
+
+  .expanded .welcome {
+    width: min(100%, 400px);
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 639px), (max-height: 500px) and (pointer: coarse) {
+  .resize { display: none; }
+
+  html:has(.panel), body:has(.panel) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .panel {
+    position: fixed;
+    inset: var(--visible-top, 0px) 0 auto;
+    width: 100%;
+    height: 100vh;
+    height: var(--visible-height, 100dvh);
+    max-height: none;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .composer input { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel, .orb, .orb::before { animation: none; }
+  .launcher { transition: none; }
+}

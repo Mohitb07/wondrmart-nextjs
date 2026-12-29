@@ -1,5 +1,6 @@
 import Navbar from "@/common/Navbar";
 import Footer from "@/common/Footer";
+import ShoppingAssistant from "@/common/ShoppingAssistant";
 
 export default function RoutesLayout({
   children,
@@ -11,6 +12,7 @@ export default function RoutesLayout({
       <Navbar />
       {children}
       <Footer />
+      <ShoppingAssistant />
     </>
   );
 }
